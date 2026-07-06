@@ -105,17 +105,17 @@ enum News2Action { recordOnly, observe24h, immediateAlert }
 extension News2ActionExt on News2Action {
   String get label {
     switch (this) {
-      case News2Action.recordOnly:     return '정상';
-      case News2Action.observe24h:    return '경과 관찰';
-      case News2Action.immediateAlert: return '즉시 경고';
+      case News2Action.recordOnly:     return 'Normal';
+      case News2Action.observe24h:     return 'Monitor';
+      case News2Action.immediateAlert: return 'Alert';
     }
   }
 
   String get description {
     switch (this) {
-      case News2Action.recordOnly:     return '결과만 기록합니다.';
-      case News2Action.observe24h:    return '24시간 후 재측정을 권장합니다.';
-      case News2Action.immediateAlert: return '추가 측정 및 전문가 상담을 권장합니다.';
+      case News2Action.recordOnly:     return 'Vitals are within normal range. Keep recording.';
+      case News2Action.observe24h:     return 'Re-measure in 24 hours and monitor your symptoms.';
+      case News2Action.immediateAlert: return 'Consult a healthcare professional soon.';
     }
   }
 }

@@ -38,7 +38,8 @@
       "Bash(javap -p classes/com/samsung/android/sdk/health/data/data/entries/HeartRate.class)",
       "Bash(javap -p classes/com/samsung/android/sdk/health/data/data/entries/SleepSession.class)",
       "PowerShell(flutter analyze *)",
-      "Bash(flutter analyze *)"
+      "Bash(flutter analyze *)",
+      "Bash(python3 *)"
     ]
   }
 }

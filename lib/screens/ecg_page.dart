@@ -432,8 +432,36 @@ class CalendarRecordsPage extends StatelessWidget {
   }
 }
 
-// ─── ECG Research 페이지 ───────────────────────────────────────────────
-// 1-lead 미리보기 + Deep research(→ 12-lead) + 달력/과거 기록.
+// ─── ECG Analysis 페이지 ──────────────────────────────────────────────
+
+class _EcgAnalysisHelpEntry {
+  final String title;
+  final String description;
+  const _EcgAnalysisHelpEntry(this.title, this.description);
+}
+
+const _ecgAnalysisHelpEntries = [
+  _EcgAnalysisHelpEntry(
+    'How it works',
+    'Your single-lead watch recording is analysed by AI to screen for '
+        'irregular heart rhythms such as atrial fibrillation.',
+  ),
+  _EcgAnalysisHelpEntry(
+    'What AI looks for',
+    'The model flags patterns associated with AMI, IMI and LMI — types of '
+        'myocardial infarction — when probability exceeds 70 %.',
+  ),
+  _EcgAnalysisHelpEntry(
+    'Viewing results',
+    'Tap any record below to open the full waveform, lead selector, and '
+        'detailed findings from the analysis.',
+  ),
+  _EcgAnalysisHelpEntry(
+    'Disclaimer',
+    'This is a screening tool only. It does not replace a clinical ECG or '
+        'medical diagnosis. Consult a doctor if you have concerns.',
+  ),
+];
 
 class EcgResearchPage extends StatelessWidget {
   const EcgResearchPage({super.key});
@@ -454,12 +482,19 @@ class EcgResearchPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: const Text('ECG Research',
+        title: const Text('ECG Analysis',
             style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black87,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
+        actions: [
+          IconButton(
+            icon: Icon(Icons.help_outline, size: 20, color: Colors.grey.shade500),
+            tooltip: 'About ECG Analysis',
+            onPressed: () => _showEcgAnalysisInfo(context),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 24),
@@ -475,57 +510,6 @@ class EcgResearchPage extends StatelessWidget {
                   : _emptyLeadCard(),
             ),
             const SizedBox(height: 14),
-            // Deep research + ? → 12-lead reconstruction
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: latest == null
-                          ? null
-                          : () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => TwelveLeadReconstructionPage(
-                                      entry: latest),
-                                ),
-                              ),
-                      icon: const Icon(Icons.biotech, color: Colors.white),
-                      label: const Text('Deep research',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF5E5CE6),
-                        disabledBackgroundColor:
-                            const Color(0xFF5E5CE6).withValues(alpha: 0.5),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: OutlinedButton(
-                      onPressed: () => _showDeepResearchInfo(context),
-                      style: OutlinedButton.styleFrom(
-                        shape: const CircleBorder(),
-                        side: const BorderSide(color: Color(0xFF5E5CE6)),
-                        foregroundColor: const Color(0xFF5E5CE6),
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: const Icon(Icons.help_outline),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text('Past records',
@@ -538,6 +522,70 @@ class EcgResearchPage extends StatelessWidget {
             // 달력 + 과거 ECG (기록 탭과 동일)
             const CalendarRecordsView(),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _showEcgAnalysisInfo(BuildContext context) {
+    const accent = Color(0xFF5E5CE6);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Row(
+                children: [
+                  Icon(Icons.biotech, color: accent, size: 20),
+                  SizedBox(width: 8),
+                  Text(
+                    'ECG Analysis',
+                    style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.black87),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              for (final e in _ecgAnalysisHelpEntries) ...[
+                Text(
+                  e.title,
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: accent),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  e.description,
+                  style: const TextStyle(
+                      fontSize: 13, height: 1.45, color: Colors.black87),
+                ),
+                const SizedBox(height: 14),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -574,206 +622,6 @@ class EcgResearchPage extends StatelessWidget {
     );
   }
 
-  void _showDeepResearchInfo(BuildContext context) {
-    const accent = Color(0xFF5E5CE6);
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Row(
-                children: [
-                  Icon(Icons.biotech, color: accent, size: 20),
-                  SizedBox(width: 8),
-                  Text('Deep research',
-                      style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.black87)),
-                ],
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Deep research reconstructs a full 12-lead ECG from your '
-                'single-lead watch recording, so clinicians can review your '
-                'heart from multiple angles.',
-                style: TextStyle(fontSize: 13, height: 1.45, color: Colors.black87),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── 12-Lead Reconstruction 페이지 (뼈대) ──────────────────────────────
-
-class TwelveLeadReconstructionPage extends StatelessWidget {
-  final EcgEntry entry;
-  const TwelveLeadReconstructionPage({super.key, required this.entry});
-
-  static const _leads = [
-    'I', 'II', 'III', 'aVR', 'aVL', 'aVF',
-    'V1', 'V2', 'V3', 'V4', 'V5', 'V6',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
-      appBar: AppBar(
-        title: const Text('12-Lead Reconstruction',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFF5E5CE6).withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.info_outline,
-                      size: 18, color: Color(0xFF5E5CE6)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Reconstructed from your single-lead recording on '
-                      '${DateFormat('MMM d, HH:mm').format(entry.dateTime)}.',
-                      style: const TextStyle(
-                          fontSize: 12.5, height: 1.4, color: Color(0xFF3A3897)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            // 12개 리드 그리드 (플레이스홀더 파형)
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 1.7,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              children: [
-                for (final lead in _leads) _LeadTile(lead: lead),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Note: 12-lead reconstruction model is not connected yet — the '
-              'waveforms above are placeholders.',
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LeadTile extends StatelessWidget {
-  final String lead;
-  const _LeadTile({required this.lead});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(lead,
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF5E5CE6))),
-          const SizedBox(height: 6),
-          Expanded(
-            child: CustomPaint(
-              size: Size.infinite,
-              painter: _PlaceholderEcgPainter(),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 리서치 뼈대용 임시 ECG 파형(장식). 실제 재구성 데이터가 아니다.
-class _PlaceholderEcgPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFFB755B)
-      ..strokeWidth = 1.5
-      ..style = PaintingStyle.stroke;
-    final path = Path();
-    final midY = size.height * 0.6;
-    path.moveTo(0, midY);
-    final n = 2; // 2 beats
-    final beatW = size.width / n;
-    for (var i = 0; i < n; i++) {
-      final x0 = beatW * i;
-      path.lineTo(x0 + beatW * 0.15, midY);
-      path.lineTo(x0 + beatW * 0.22, midY - size.height * 0.08); // P
-      path.lineTo(x0 + beatW * 0.30, midY);
-      path.lineTo(x0 + beatW * 0.38, midY + size.height * 0.10); // Q
-      path.lineTo(x0 + beatW * 0.44, midY - size.height * 0.55); // R
-      path.lineTo(x0 + beatW * 0.50, midY + size.height * 0.20); // S
-      path.lineTo(x0 + beatW * 0.62, midY);
-      path.lineTo(x0 + beatW * 0.72, midY - size.height * 0.12); // T
-      path.lineTo(x0 + beatW * 0.82, midY);
-      path.lineTo(x0 + beatW, midY);
-    }
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 // ─── Monthly Report (한 달 평균 + 지난달 대비) ─────────────────────────
@@ -881,7 +729,7 @@ class _MonthlyReport extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        '${month.year}년 ${month.month}월',
+                        DateFormat('MMMM yyyy').format(month),
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 24,
@@ -929,8 +777,6 @@ class _MonthlyReport extends StatelessWidget {
 
         _section(Icons.insights, const Color(0xFF34C759), 'Scores', [
           _bar('Health', 'health', const Color(0xFF34C759), _score, 100, 1),
-          _bar('Energy', 'energy', const Color(0xFF5E9BF0), _score, 100, 1),
-          _bar('Sleep', 'sleep', const Color(0xFF7B61FF), _score, 100, 1),
         ]),
         _section(Icons.bedtime, const Color(0xFF7B61FF), 'Sleep', [
           _bar('Total sleep', 'totalSleep', const Color(0xFF5E9BF0), _mins, 600, 1),

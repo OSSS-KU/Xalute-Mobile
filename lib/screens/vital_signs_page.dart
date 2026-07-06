@@ -10,18 +10,12 @@ import 'ecg_data_service.dart';
 import 'ecg_preview_card.dart';
 import 'ecg_page.dart';
 import 'main_tab_page.dart' as tabs;
+import 'setting_page.dart';
 
 // ── 데모용 목업 ──────────────────────────────────────────────────────
 // 데모 이미지를 위해 실제 데이터가 없을 때 건강/에너지/수면 점수를
 // "말이 되는" 임의값으로 채운다. 운영 배포 시 false로 끄면 된다.
-const bool
-
-
-
-
-
-
-_demoMockSamsung = false;
+const bool _demoMockSamsung = false;
 const _mockSamsungSummary = SamsungHealthSummary(
   energyScore: 78,
   sleepScore: 84,
@@ -176,7 +170,7 @@ class _VitalSignsPageState extends State<VitalSignsPage> {
                           const SnackBar(content: Text('Watch app launched')));
                     }
                   } catch (e) {
-                    debugPrint('워치 앱 실행 실패: $e');
+                    debugPrint('Watch app launch failed: $e');
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text('Failed to launch watch app: $e')));
@@ -192,7 +186,7 @@ class _VitalSignsPageState extends State<VitalSignsPage> {
           ),
         );
       } on PlatformException catch (e) {
-        debugPrint('플랫폼 오류: ${e.message}');
+        debugPrint('Platform error: ${e.message}');
       }
     } else {
       // iOS: HealthKit에서 ECG 조회
@@ -225,6 +219,13 @@ class _VitalSignsPageState extends State<VitalSignsPage> {
         surfaceTintColor: Colors.transparent,
         actions: [
           IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Settings',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingPage()),
+            ),
+          ),
+          IconButton(
             icon: const Icon(Icons.help_outline),
             tooltip: 'About your scores',
             onPressed: () => _showScoreHelp(
@@ -242,7 +243,7 @@ class _VitalSignsPageState extends State<VitalSignsPage> {
             builder: (context, service, _) {
               final todayEcg =
                   _latestTodayEcg(Provider.of<EcgDataService>(context));
-              if (!service.hasData && todayEcg == null && !_demoMockSamsung) {
+              if (!Platform.isIOS && !service.hasData && todayEcg == null && !_demoMockSamsung) {
                 return _EmptyState(
                   isLoading: _isLoading,
                   onMeasure: _handleMeasure,
@@ -468,14 +469,9 @@ class _DataView extends StatelessWidget {
         // 현재 버전에서는 Health 점수만 노출한다.
         if (wellness != null) ...[
           _ScoreSummaryCard(
-            icon: Icons.spa,
-            iconColor: const Color(0xFF34C759),
-            title: 'Health Score',
-            subtitle: 'Short-term · Vital Signs',
             score: wellness.shortTerm.round(),
-            onTap: () => _openDetail(
+            onTap: () => _openDetailPage(
               context,
-              'Health Score',
               _WellnessScoreCard(
                 score: wellness,
                 spo2: wSpo2,
@@ -488,41 +484,6 @@ class _DataView extends StatelessWidget {
           const SizedBox(height: 14),
         ],
 
-        if (shSummary != null) ...[
-          // 에너지 점수는 Samsung Health 전용 지표 → iOS(HealthKit)에서는 표시하지 않음
-          if (_showEnergyScore && !Platform.isIOS) ...[
-            _ScoreSummaryCard(
-              icon: Icons.bolt,
-              iconColor: const Color(0xFF5E9BF0),
-              title: 'Energy Score',
-              subtitle: 'Samsung Health',
-              score: shSummary.energyScore?.toInt(),
-              onTap: () => _openDetail(
-                context,
-                'Energy Score',
-                _EnergyScoreCard(summary: shSummary!),
-              ),
-            ),
-            const SizedBox(height: 14),
-          ],
-          if (_showSleepScore) ...[
-            _ScoreSummaryCard(
-              icon: Icons.bedtime,
-              iconColor: const Color(0xFF7B61FF),
-              title: 'Sleep Score',
-              subtitle: Platform.isIOS ? 'Apple Health' : 'Samsung Health',
-              score: shSummary.sleepScore,
-              onTap: () => _openDetail(
-                context,
-                'Sleep Score',
-                _SleepScoreCard(summary: shSummary!),
-              ),
-            ),
-            const SizedBox(height: 14),
-          ],
-        ],
-
-        // Measure ECG 버튼을 점수 카드 바로 아래에 붙인다.
         const SizedBox(height: 2),
         _MeasureEcgButton(isLoading: isLoading, onMeasure: onMeasure),
         const SizedBox(height: 10),
@@ -532,7 +493,7 @@ class _DataView extends StatelessWidget {
             MaterialPageRoute(builder: (_) => const EcgResearchPage()),
           ),
           icon: const Icon(Icons.biotech),
-          label: const Text('ECG research & past records'),
+          label: const Text('ECG Analysis & Past Records'),
           style: OutlinedButton.styleFrom(
             foregroundColor: const Color(0xFF5E5CE6),
             side: const BorderSide(color: Color(0xFF5E5CE6)),
@@ -546,34 +507,38 @@ class _DataView extends StatelessWidget {
     );
   }
 
-  void _openDetail(BuildContext context, String title, Widget detailCard) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => _ScoreDetailPage(title: title, card: detailCard),
-      ),
-    );
-  }
 }
 
-// ─── 요약 카드 (메인 리포트) ───────────────────────────────────────────
-// "오늘의 점수"만 크게 보여주고, 탭하면 세부 페이지로 이동한다.
+
+// ─── Score Summary Card (compact, tap → detail page) ─────────────────
+
+void _openDetailPage(BuildContext context, Widget card) {
+  Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => Scaffold(
+        backgroundColor: const Color(0xFFF8F9FA),
+        appBar: AppBar(
+          title: const Text('Health Score',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black87,
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          children: [card],
+        ),
+      ),
+    ),
+  );
+}
 
 class _ScoreSummaryCard extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final String subtitle;
-  final int? score;
+  final int score;
   final VoidCallback onTap;
 
-  const _ScoreSummaryCard({
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    required this.subtitle,
-    required this.score,
-    required this.onTap,
-  });
+  const _ScoreSummaryCard({required this.score, required this.onTap});
 
   Color _scoreColor(int s) {
     if (s >= 80) return const Color(0xFF34C759);
@@ -584,111 +549,61 @@ class _ScoreSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = score != null ? _scoreColor(score!) : Colors.grey.shade300;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
+    final color = _scoreColor(score);
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: iconColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, color: iconColor, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title,
-                          style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black87)),
-                      const SizedBox(height: 2),
-                      Text(subtitle,
-                          style: TextStyle(
-                              fontSize: 11, color: Colors.grey.shade400)),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  score != null ? '$score' : '--',
-                  style: TextStyle(
-                    fontSize: 34,
-                    fontWeight: FontWeight.w700,
-                    color: color,
-                    height: 1.0,
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.only(left: 2, bottom: 4),
-                  child: Text('/100',
-                      style: TextStyle(fontSize: 12, color: Colors.grey)),
-                ),
-                const SizedBox(width: 4),
-                Icon(Icons.chevron_right, color: Colors.grey.shade400),
-              ],
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
-          ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF34C759).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.spa, color: Color(0xFF34C759), size: 20),
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'Health Score',
+              style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87),
+            ),
+            const Spacer(),
+            Text(
+              '$score',
+              style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  color: color),
+            ),
+            const SizedBox(width: 2),
+            const Text(
+              ' /100',
+              style: TextStyle(fontSize: 13, color: Colors.grey),
+            ),
+            const SizedBox(width: 6),
+            const Icon(Icons.chevron_right, color: Colors.grey, size: 20),
+          ],
         ),
       ),
     );
   }
 }
-
-// ─── 세부 지표 페이지 ──────────────────────────────────────────────────
-// 요약 카드를 탭하면 열리며, 기존 상세 카드를 그대로 보여준다.
-
-class _ScoreDetailPage extends StatelessWidget {
-  final String title;
-  final Widget card;
-
-  const _ScoreDetailPage({required this.title, required this.card});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
-      appBar: AppBar(
-        title: Text(
-          title,
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
-        ),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        children: [card],
-      ),
-    );
-  }
-}
-
 
 // ─── Wellness Score Card ─────────────────────────────────────────────
 
@@ -914,18 +829,6 @@ class _WellnessScoreCardState extends State<_WellnessScoreCard> {
             optimalLow: 33,
             optimalHigh: 37,
             decimals: 1,
-          ),
-          const SizedBox(height: 2),
-          _SubMetricRow(
-            icon: Icons.groups,
-            label: 'Baseline',
-            value: score.usingPersonalBaseline ? 'Personal' : 'Population',
-            note: score.usingPersonalBaseline
-                ? 'Using personal baseline'
-                : 'Personalizes after 7 days',
-            color: score.usingPersonalBaseline
-                ? const Color(0xFF34C759)
-                : const Color(0xFFFF9500),
           ),
           if (widget.news2 != null) ...[
             const SizedBox(height: 14),

@@ -36,7 +36,12 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
   double zoomScale = 1.0;
   final ScrollController _scrollController = ScrollController();
   final TransformationController _transformationController = TransformationController();
-  List<String> highProbabilityDiagnoses = []; // 추가
+  List<String> highProbabilityDiagnoses = [];
+
+  static const _leadLabels = [
+    'I', 'II', 'III', 'aVR', 'aVL', 'aVF',
+    'V1', 'V2', 'V3', 'V4', 'V5', 'V6',
+  ];
 
   @override
   void initState() {
@@ -80,7 +85,6 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
         final cleanedBody = sanitizeJson(response.body);
         final result = jsonDecode(cleanedBody);
 
-        // 12-lead 재구성 데이터 파싱 (m_ecg_net_results: 12 x 512)
         if (result['m_ecg_net_results'] != null && result['m_ecg_net_results'] is List) {
           final leads = result['m_ecg_net_results'] as List;
           for (int i = 0; i < leads.length && i < 12; i++) {
@@ -92,7 +96,6 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
           }
         }
 
-        // 진단 결과 파싱
         if (result['ecg_founder_results'] != null && result['ecg_founder_results'] is List) {
           final diagnosisResults = result['ecg_founder_results'] as List;
           for (var item in diagnosisResults) {
@@ -127,11 +130,10 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
     try {
       final txtFile = File(widget.txtPath);
       if (txtFile.existsSync()) {
-        // 1. TXT 파일 처리
         final txtContent = await txtFile.readAsString();
         final rawRecords = txtContent.trim().split(') (');
         List<FlSpot> txtSpots = [];
-        List<List<double>> rawData = []; // 2D 배열로 변경
+        List<List<double>> rawData = [];
 
         for (final record in rawRecords) {
           final clean = record.replaceAll('(', '').replaceAll(')', '');
@@ -141,7 +143,7 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
             final x = double.tryParse(parts[1].trim());
             if (x != null && y != null) {
               txtSpots.add(FlSpot(x, y));
-              rawData.add([y, x]); // [y값, x값(시간)] 형태로 저장
+              rawData.add([y, x]);
             }
           }
         }
@@ -149,10 +151,8 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
         final baseX = txtSpots.isNotEmpty ? txtSpots.first.x : 0;
         leadData[0] = txtSpots.map((s) => FlSpot(s.x - baseX, s.y)).toList();
 
-        // 2. ECG Founder 실행 (12-lead 재구성 + 진단 결과 동시 처리)
         final ecgResult = await _postToEcgFounder(rawData, 512);
 
-        // 상태 업데이트
         if (mounted) {
           final diagnoses = ecgResult['diagnoses'] as List<String>;
           setState(() {
@@ -164,7 +164,6 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
               }
             }
           });
-          // ECG Founder 결과를 리스트 페이지에 반영
           final diagnosisResult = diagnoses.isEmpty ? '정상' : '이상 소견 의심';
           if (widget.txtPath.isNotEmpty) {
             Provider.of<EcgDataService>(context, listen: false)
@@ -173,7 +172,6 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
         }
       }
 
-      // 4. 로컬 JSON 파일 처리 (r_peaks, distances)
       if (widget.jsonPath.isNotEmpty && File(widget.jsonPath).existsSync()) {
         final jsonStr = await File(widget.jsonPath).readAsString();
         final cleanedJsonStr = sanitizeJson(jsonStr);
@@ -185,124 +183,157 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
           distances = List<double>.from(targetData['distance_from_median'] ?? [])
               .map((e) => (e as num).toDouble())
               .toList();
-          rPeaks = List<int>.from(targetData['r_peaks'] ?? [])
-              .map((e) => e as int)
-              .toList();
+          rPeaks = List<int>.from(targetData['r_peaks'] ?? []);
         }
       }
     } catch (e) {
-      debugPrint('❌ 최종 오류 처리: $e');
+      debugPrint('❌ Load error: $e');
     }
 
     if (mounted) setState(() => isLoading = false);
   }
 
+  // ── Lead selector ────────────────────────────────────────────────────
 
-
-  Widget _buildLeadButtons() {
-    final leadLabels = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
-
+  Widget _buildLeadSelector() {
     return Column(
-      children: List.generate(3, (rowIndex) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(4, (colIndex) {
-              final index = rowIndex * 4 + colIndex;
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: SizedBox(
-                  width: 80,
-                  height: 35,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: selectedLead == index ? const Color(0xFFFB755B) : Colors.white,
-                      foregroundColor: selectedLead == index ? Colors.white : Colors.black,
-                      side: BorderSide(color: Colors.grey.shade400),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      padding: EdgeInsets.zero,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        selectedLead = index;
-                        zoomScale = 1.0;
-                      });
-                    },
-                    child: Text(
-                      leadLabels[index],
-                      style: const TextStyle(fontSize: 10),
-                    ),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 2, bottom: 10),
+          child: Text(
+            'Select Lead',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Colors.grey.shade500,
+              letterSpacing: 0.3,
+            ),
+          ),
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: List.generate(_leadLabels.length, (i) {
+            final selected = selectedLead == i;
+            final hasData = leadData[i].isNotEmpty;
+            return GestureDetector(
+              onTap: () => setState(() {
+                selectedLead = i;
+                zoomScale = 1.0;
+              }),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                width: 56,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: selected
+                      ? const Color(0xFFFB755B)
+                      : hasData
+                          ? Colors.white
+                          : Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: selected
+                        ? const Color(0xFFFB755B)
+                        : hasData
+                            ? Colors.grey.shade300
+                            : Colors.grey.shade200,
+                  ),
+                  boxShadow: selected
+                      ? [
+                          BoxShadow(
+                            color: const Color(0xFFFB755B).withValues(alpha: 0.3),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : [],
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  _leadLabels[i],
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: selected
+                        ? Colors.white
+                        : hasData
+                            ? Colors.black87
+                            : Colors.grey.shade400,
                   ),
                 ),
-              );
-            }),
-          ),
-        );
-      }),
+              ),
+            );
+          }),
+        ),
+      ],
     );
   }
 
-  double baseScale = 1.0; // 클래스 바깥 or 클래스 맨 위에 추가
+  // ── Chart (logic unchanged) ──────────────────────────────────────────
+
+  double baseScale = 1.0;
 
   Widget _buildChart() {
     final spots = leadData[selectedLead];
     final isFirstSignal = selectedLead == 0;
 
     if (spots.isEmpty) {
-      return const Center(child: Text('해당 리드에 대한 데이터가 없습니다.', style: TextStyle(fontSize: 14)));
+      return Container(
+        height: 200,
+        alignment: Alignment.center,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.monitor_heart_outlined,
+                size: 36, color: Colors.grey.shade300),
+            const SizedBox(height: 8),
+            Text(
+              'No data available for this lead.',
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade400),
+            ),
+          ],
+        ),
+      );
     }
 
     final adjustedSpots = isFirstSignal
         ? spots.where((s) => s.x >= 5.0).toList()
         : spots;
 
-    // 2. 차트 범위 설정
     final double minX = isFirstSignal ? 5.0 : adjustedSpots.first.x;
     final double maxX = isFirstSignal ? 30.0 : adjustedSpots.last.x;
 
-    // --- [여기서부터 수정] ---
-
-    // 1. Y값들만 추출해서 정렬 (중앙값과 사분위수를 구하기 위함)
     final List<double> yValues = spots.map((e) => e.y).toList()..sort();
-
-    // 2. 사분위수 계산 (데이터의 상위 25%, 50%, 75% 지점)
     final double q1 = yValues[(yValues.length * 0.25).toInt()];
-    final double q2 = yValues[(yValues.length * 0.5).toInt()]; // 중앙값
+    final double q2 = yValues[(yValues.length * 0.5).toInt()];
     final double q3 = yValues[(yValues.length * 0.75).toInt()];
-    final double iqr = q3 - q1; // 데이터가 밀집된 구간의 폭
-
-    // 3. 중앙값(q2)을 기준으로 '멀어지면 보이게' 스케일 설정
-    // 보통 IQR의 5~8배 정도면 R-Peak까지 다 포함하고, -40 같은 노이즈는 무시합니다.
-    final double k = 7.0;
+    final double iqr = q3 - q1;
+    const double k = 7.0;
     final double yMin = q2 - (iqr * k);
     final double yMax = q2 + (iqr * k);
-
-    // --- [여기까지 수정] ---
 
     final chartWidth = (maxX - minX) * 50 * zoomScale;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onScaleStart: (details) {
-        baseScale = zoomScale;
-      },
+      onScaleStart: (_) => baseScale = zoomScale,
       onScaleUpdate: (details) {
         setState(() {
-          //final newScale = baseScale * details.scale;
           final newScale = baseScale * (1 + (details.scale - 1) * 10);
           zoomScale = newScale.clamp(1.0, 4.0);
         });
       },
       child: Container(
-        height: 500,
+        height: 220,
         color: Colors.transparent,
         child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal, // 좌우만 스크롤 가능
-          physics: const ClampingScrollPhysics(), // bounce 제거
+          scrollDirection: Axis.horizontal,
+          physics: const ClampingScrollPhysics(),
           child: SizedBox(
             width: chartWidth,
-            height: 300,
+            height: 220,
             child: LineChart(
               LineChartData(
                 minX: minX,
@@ -315,13 +346,14 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
                   drawVerticalLine: true,
                   drawHorizontalLine: true,
                   verticalInterval: 1,
-                  horizontalInterval: ((yMax - yMin) / 5).clamp(0.1, double.infinity),
+                  horizontalInterval:
+                      ((yMax - yMin) / 5).clamp(0.1, double.infinity),
                   getDrawingVerticalLine: (_) => FlLine(
-                    color: Colors.grey.shade300,
+                    color: Colors.grey.shade200,
                     strokeWidth: 0.5,
                   ),
                   getDrawingHorizontalLine: (_) => FlLine(
-                    color: Colors.grey.shade300,
+                    color: Colors.grey.shade200,
                     strokeWidth: 0.5,
                   ),
                 ),
@@ -330,44 +362,49 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
                     sideTitles: SideTitles(
                       showTitles: true,
                       interval: 1,
-                      reservedSize: 24,
+                      reservedSize: 22,
                       getTitlesWidget: (value, meta) {
-                        final displayValue = isFirstSignal ? (value - 5.0).round() : value.round();
-                        if ((value - value.round()).abs() < 0.05 && displayValue >= 0) {
-                          return Text('${displayValue}s', style: const TextStyle(fontSize: 10));
+                        final displayValue = isFirstSignal
+                            ? (value - 5.0).round()
+                            : value.round();
+                        if ((value - value.round()).abs() < 0.05 &&
+                            displayValue >= 0) {
+                          return Text('${displayValue}s',
+                              style: TextStyle(
+                                  fontSize: 9, color: Colors.grey.shade400));
                         }
                         return const SizedBox.shrink();
                       },
                     ),
                   ),
-                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  leftTitles:
+                      AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  topTitles:
+                      AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles:
+                      AxisTitles(sideTitles: SideTitles(showTitles: false)),
                 ),
                 borderData: FlBorderData(show: false),
                 lineTouchData: LineTouchData(enabled: false),
                 rangeAnnotations: isFirstSignal
                     ? RangeAnnotations(
-                  verticalRangeAnnotations: List.generate(distances.length ~/ 2, (i) {
-                    // 1. 거리가 0.31 미만이면 그리지 않음 (null 반환)
-                    if (distances[i] < 0.31) return null;
-
-                    // 2. rPeaks 인덱스 유효성 검사 (기존 로직 유지)
-                    if (rPeaks.length <= i * 2 + 1 || rPeaks[i * 2 + 1] >= spots.length) return null;
-
-                    final x1 = spots[rPeaks[i * 2]].x;
-                    final x2 = spots[rPeaks[i * 2 + 1]].x;
-
-                    // 3. 화면 범위 밖(5초 이전)이면 그리지 않음
-                    if (x2 < 5.0) return null;
-
-                    return VerticalRangeAnnotation(
-                      x1: x1,
-                      x2: x2,
-                      color: const Color(0x33FB755B),
-                    );
-                  }).whereType<VerticalRangeAnnotation>().toList(),
-                )
+                        verticalRangeAnnotations:
+                            List.generate(distances.length ~/ 2, (i) {
+                          if (distances[i] < 0.31) return null;
+                          if (rPeaks.length <= i * 2 + 1 ||
+                              rPeaks[i * 2 + 1] >= spots.length) return null;
+                          final x1 = spots[rPeaks[i * 2]].x;
+                          final x2 = spots[rPeaks[i * 2 + 1]].x;
+                          if (x2 < 5.0) return null;
+                          return VerticalRangeAnnotation(
+                            x1: x1,
+                            x2: x2,
+                            color: const Color(0x33FB755B),
+                          );
+                        })
+                                .whereType<VerticalRangeAnnotation>()
+                                .toList(),
+                      )
                     : const RangeAnnotations(),
                 lineBarsData: [
                   if (isFirstSignal)
@@ -376,7 +413,8 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
                       final x2 = rPeaks[i * 2 + 1];
                       if (x2 >= spots.length) return null;
                       final rangeSpots = spots
-                          .where((e) => e.x >= spots[x1].x && e.x <= spots[x2].x)
+                          .where((e) =>
+                              e.x >= spots[x1].x && e.x <= spots[x2].x)
                           .map((e) => FlSpot(e.x * zoomScale, e.y))
                           .toList();
                       return LineChartBarData(
@@ -387,28 +425,28 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
                         dotData: FlDotData(show: false),
                       );
                     }).whereType<LineChartBarData>(),
-
                   LineChartBarData(
                     spots: adjustedSpots,
                     isCurved: false,
-                    barWidth: 1,
+                    barWidth: 1.5,
                     color: const Color(0xFFFB755B),
                     dotData: FlDotData(show: false),
                   ),
-
                   if (isFirstSignal)
                     LineChartBarData(
                       spots: rPeaks
-                          .where((idx) => idx < spots.length && spots[idx].x >= 5.0)
+                          .where((idx) =>
+                              idx < spots.length && spots[idx].x >= 5.0)
                           .map((idx) => FlSpot(spots[idx].x, spots[idx].y))
                           .toList(),
                       isCurved: false,
                       color: Colors.transparent,
                       dotData: FlDotData(
                         show: true,
-                        getDotPainter: (_, __, ___, ____) => FlDotCirclePainter(
-                          radius: 2,
-                          strokeWidth: 1,
+                        getDotPainter: (_, __, ___, ____) =>
+                            FlDotCirclePainter(
+                          radius: 2.5,
+                          strokeWidth: 1.5,
                           color: const Color(0xFFF9FAFE),
                           strokeColor: const Color(0xFFFB755B),
                         ),
@@ -423,71 +461,318 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
     );
   }
 
+  // ── Build ────────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
+    final isAbnormal = widget.result == '이상 소견 의심' ||
+        highProbabilityDiagnoses.isNotEmpty;
+    final resultColor =
+        isAbnormal ? const Color(0xFFFB755B) : const Color(0xFF34C759);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
         backgroundColor: Colors.white,
-        title: const Text('측정 결과', style: TextStyle(color: Colors.black)),
-        iconTheme: const IconThemeData(color: Colors.black),
-        centerTitle: true,
+        foregroundColor: Colors.black87,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        title: const Text(
+          'ECG Analysis',
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        ),
+        actions: [
+          if (!isLoading)
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: Center(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: resultColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isAbnormal ? Icons.warning_amber_rounded : Icons.check_circle_outline,
+                        size: 13,
+                        color: resultColor,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        isAbnormal ? 'Abnormal' : 'Normal',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: resultColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
       body: isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFFFB755B)))
           : SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AspectRatio(
-                aspectRatio: 1.7,
-                child: _buildChart(),
-              ),
-              const SizedBox(height: 20),
-              _buildLeadButtons(),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('날짜', style: TextStyle(fontWeight: FontWeight.bold)),
-                  Text(DateFormat('yyyy.MM.dd (E) HH시 mm분', 'ko_KR').format(widget.timestamp)),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('측정 기기', style: TextStyle(fontWeight: FontWeight.bold)),
-                  Text(widget.deviceType),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('의심 질환', style: TextStyle(fontWeight: FontWeight.bold)),
-                  Expanded(
-                    child: Text(
-                      highProbabilityDiagnoses.isEmpty
-                          ? '의심 질환 없음'
-                          : highProbabilityDiagnoses.join(', '),
-                      textAlign: TextAlign.right,
-                      style: TextStyle(
-                        color: highProbabilityDiagnoses.isEmpty
-                            ? Colors.black
-                            : const Color(0xFFFB755B),
-                      ),
+                  // ── Info card ──────────────────────────────────────
+                  _InfoCard(
+                    timestamp: widget.timestamp,
+                    deviceType: widget.deviceType,
+                    diagnoses: highProbabilityDiagnoses,
+                    resultColor: resultColor,
+                    isAbnormal: isAbnormal,
+                  ),
+                  const SizedBox(height: 16),
+
+                  // ── Chart card ─────────────────────────────────────
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.06),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFB755B)
+                                    .withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                'Lead ${_leadLabels[selectedLead]}',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFFFB755B),
+                                ),
+                              ),
+                            ),
+                            const Spacer(),
+                            Icon(Icons.pinch_outlined,
+                                size: 14, color: Colors.grey.shade400),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Pinch to zoom',
+                              style: TextStyle(
+                                  fontSize: 11, color: Colors.grey.shade400),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        _buildChart(),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // ── Lead selector ──────────────────────────────────
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.06),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    padding: const EdgeInsets.all(16),
+                    child: _buildLeadSelector(),
                   ),
                 ],
               ),
-            ],
+            ),
+    );
+  }
+}
+
+// ── Info card ────────────────────────────────────────────────────────────
+
+class _InfoCard extends StatelessWidget {
+  final DateTime timestamp;
+  final String deviceType;
+  final List<String> diagnoses;
+  final Color resultColor;
+  final bool isAbnormal;
+
+  const _InfoCard({
+    required this.timestamp,
+    required this.deviceType,
+    required this.diagnoses,
+    required this.resultColor,
+    required this.isAbnormal,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Result banner
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            decoration: BoxDecoration(
+              color: resultColor.withValues(alpha: 0.08),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  isAbnormal
+                      ? Icons.warning_amber_rounded
+                      : Icons.favorite_rounded,
+                  color: resultColor,
+                  size: 22,
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isAbnormal
+                          ? 'Abnormal finding suspected'
+                          : 'Normal rhythm',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: resultColor,
+                      ),
+                    ),
+                    Text(
+                      isAbnormal
+                          ? 'AI detected possible irregularity'
+                          : 'No irregularity detected by AI',
+                      style: TextStyle(
+                          fontSize: 11, color: resultColor.withValues(alpha: 0.8)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          // Metadata rows
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+            child: Column(
+              children: [
+                _InfoRow(
+                  icon: Icons.calendar_today_outlined,
+                  label: 'Date',
+                  value: DateFormat('MMM d, yyyy  HH:mm').format(timestamp),
+                ),
+                const _Divider(),
+                _InfoRow(
+                  icon: Icons.watch_outlined,
+                  label: 'Device',
+                  value: deviceType,
+                ),
+                const _Divider(),
+                _InfoRow(
+                  icon: Icons.biotech_outlined,
+                  label: 'Findings',
+                  value: diagnoses.isEmpty
+                      ? 'None detected'
+                      : diagnoses.join(', '),
+                  valueColor: diagnoses.isEmpty ? null : const Color(0xFFFB755B),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.valueColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: Colors.grey.shade400),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: const TextStyle(
+              fontSize: 13, fontWeight: FontWeight.w500, color: Colors.black54),
+        ),
+        const Spacer(),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: valueColor ?? Colors.black87,
+            ),
           ),
         ),
-      ),
+      ],
+    );
+  }
+}
+
+class _Divider extends StatelessWidget {
+  const _Divider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Divider(height: 1, color: Colors.grey.shade100),
     );
   }
 }

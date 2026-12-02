@@ -11,6 +11,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:xalute/screens/api_client.dart';
 import 'package:kpostal/kpostal.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
+import 'package:xalute/l10n/l10n.dart';
+import 'package:xalute/hcs/hcs_demo_picker.dart';
+import 'package:xalute/hcs/hcs_service.dart';
 
 final api = ApiClient();
 
@@ -192,7 +196,7 @@ class _SettingPageState extends State<SettingPage> {
         setState(() => _hasChanges = false);
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Profile saved successfully.")),
+          SnackBar(content: Text(context.l10n.profileSaved)),
         );
       } else {
         throw Exception("Server error (status: ${response.statusCode})");
@@ -203,7 +207,7 @@ class _SettingPageState extends State<SettingPage> {
 
       debugPrint('Save error: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to save: $e")),
+        SnackBar(content: Text(context.l10n.saveFailed('$e'))),
       );
     }
   }
@@ -252,7 +256,6 @@ class _SettingPageState extends State<SettingPage> {
       initialDate: DateTime(2000, 1, 1), // 초기 표시 날짜 (예: 2000년생)
       firstDate: DateTime(1900),          // 선택 가능한 가장 과거 날짜
       lastDate: DateTime.now(),           // 오늘 이후는 선택 불가
-      locale: const Locale('ko', 'KR'),   // 한국어 설정 (main.dart 설정 필요)
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
@@ -279,10 +282,10 @@ class _SettingPageState extends State<SettingPage> {
       builder: (context) {
         return SimpleDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          title: const Text('Change profile photo'),
+          title: Text(context.l10n.changeProfilePhoto),
           children: [
             SimpleDialogOption(
-              child: const Text('Take a photo'),
+              child: Text(context.l10n.takePhoto),
               onPressed: () async {
                 Navigator.pop(context, true);
                 final pickedFile = await ImagePicker().pickImage(source: ImageSource.camera);
@@ -295,7 +298,7 @@ class _SettingPageState extends State<SettingPage> {
               },
             ),
             SimpleDialogOption(
-              child: const Text('Choose from gallery'),
+              child: Text(context.l10n.chooseFromGallery),
               onPressed: () async {
                 Navigator.pop(context);
                 final pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
@@ -308,7 +311,7 @@ class _SettingPageState extends State<SettingPage> {
               },
             ),
             SimpleDialogOption(
-              child: const Text('Use default photo'),
+              child: Text(context.l10n.useDefaultPhoto),
               onPressed: () {
                 Navigator.pop(context);
                 setState(() {
@@ -339,9 +342,9 @@ class _SettingPageState extends State<SettingPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: const Text(
-          'Settings',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        title: Text(
+          context.l10n.settingsTitle,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black87,
@@ -389,7 +392,7 @@ class _SettingPageState extends State<SettingPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Change photo',
+                      context.l10n.changePhoto,
                       style: TextStyle(
                         fontSize: 13,
                         color: const Color(0xFFFB755B),
@@ -403,18 +406,18 @@ class _SettingPageState extends State<SettingPage> {
             const SizedBox(height: 24),
 
             // ── Personal info card ──────────────────────────────────
-            _sectionLabel('Personal Info'),
+            _sectionLabel(context.l10n.personalInfo),
             const SizedBox(height: 8),
             _FormCard(
               children: [
                 _FieldRow(
                   icon: Icons.person_outline,
-                  label: 'Name',
+                  label: context.l10n.name,
                   child: TextField(
                     controller: _nameController,
                     focusNode: _nameFocus,
-                    decoration: const InputDecoration(
-                      hintText: 'Enter your name',
+                    decoration: InputDecoration(
+                      hintText: context.l10n.enterName,
                       border: InputBorder.none,
                       isDense: true,
                       contentPadding: EdgeInsets.zero,
@@ -425,13 +428,13 @@ class _SettingPageState extends State<SettingPage> {
                 _fieldDivider(),
                 _FieldRow(
                   icon: Icons.phone_outlined,
-                  label: 'Phone',
+                  label: context.l10n.phone,
                   child: TextField(
                     controller: _phoneNumberController,
                     keyboardType: TextInputType.phone,
                     inputFormatters: [PhoneNumberFormatter()],
-                    decoration: const InputDecoration(
-                      hintText: 'Enter your phone number',
+                    decoration: InputDecoration(
+                      hintText: context.l10n.enterPhone,
                       border: InputBorder.none,
                       isDense: true,
                       contentPadding: EdgeInsets.zero,
@@ -442,18 +445,18 @@ class _SettingPageState extends State<SettingPage> {
                 _fieldDivider(),
                 _FieldRow(
                   icon: Icons.cake_outlined,
-                  label: 'Date of birth',
+                  label: context.l10n.dateOfBirth,
                   child: GestureDetector(
                     onTap: _selectBirthday,
                     child: AbsorbPointer(
                       child: TextField(
                         controller: _birthdayController,
-                        decoration: const InputDecoration(
-                          hintText: 'Select date',
+                        decoration: InputDecoration(
+                          hintText: context.l10n.selectDate,
                           border: InputBorder.none,
                           isDense: true,
                           contentPadding: EdgeInsets.zero,
-                          suffixIcon: Icon(Icons.chevron_right,
+                          suffixIcon: const Icon(Icons.chevron_right,
                               color: Colors.grey, size: 20),
                         ),
                       ),
@@ -465,13 +468,13 @@ class _SettingPageState extends State<SettingPage> {
             const SizedBox(height: 20),
 
             // ── Address card ────────────────────────────────────────
-            _sectionLabel('Address'),
+            _sectionLabel(context.l10n.address),
             const SizedBox(height: 8),
             _FormCard(
               children: [
                 _FieldRow(
                   icon: Icons.location_on_outlined,
-                  label: 'Street address',
+                  label: context.l10n.streetAddress,
                   child: GestureDetector(
                     onTap: () async {
                       await Navigator.of(context).push(
@@ -498,7 +501,7 @@ class _SettingPageState extends State<SettingPage> {
                           child: Text(
                             roadAddress.isNotEmpty
                                 ? roadAddress
-                                : 'Search for address',
+                                : context.l10n.searchAddress,
                             style: TextStyle(
                               fontSize: 15,
                               color: roadAddress.isNotEmpty
@@ -516,11 +519,11 @@ class _SettingPageState extends State<SettingPage> {
                 _fieldDivider(),
                 _FieldRow(
                   icon: Icons.apartment_outlined,
-                  label: 'Detailed address',
+                  label: context.l10n.detailedAddress,
                   child: TextField(
                     controller: _detailedAddressController,
-                    decoration: const InputDecoration(
-                      hintText: 'Enter detailed address',
+                    decoration: InputDecoration(
+                      hintText: context.l10n.enterDetailedAddress,
                       border: InputBorder.none,
                       isDense: true,
                       contentPadding: EdgeInsets.zero,
@@ -532,6 +535,75 @@ class _SettingPageState extends State<SettingPage> {
                   ),
                 ),
               ],
+            ),
+            if (Platform.isIOS) ...[
+              const SizedBox(height: 28),
+              _sectionLabel(context.l10n.settingsLanguage),
+              const SizedBox(height: 8),
+              _FormCard(
+                children: [
+                  InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: _openAppLanguageSettings,
+                    child: _FieldRow(
+                      icon: Icons.language,
+                      label: context.l10n.settingsLanguage,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              context.l10n.settingsLanguageCurrent,
+                              style: const TextStyle(fontSize: 15, color: Colors.black87),
+                            ),
+                          ),
+                          const Icon(Icons.open_in_new, color: Colors.grey, size: 20),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 6, left: 4),
+                child: Text(
+                  context.l10n.settingsLanguageHint,
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                ),
+              ),
+            ],
+            // ── Developer options ───────────────────────────────────
+            const SizedBox(height: 28),
+            _sectionLabel(context.l10n.developerOptions),
+            const SizedBox(height: 8),
+            _FormCard(
+              children: [
+                InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => showHcsDemoPicker(context),
+                  child: _FieldRow(
+                    icon: Icons.science_outlined,
+                    label: context.l10n.hcsDemoData,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            hcsDemoLabel(context.l10n, context.watch<HcsService>().demoScenario),
+                            style: const TextStyle(fontSize: 15, color: Colors.black87),
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right, color: Colors.grey, size: 20),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 6, left: 4),
+              child: Text(
+                context.l10n.hcsDemoHint,
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+              ),
             ),
             const SizedBox(height: 28),
 
@@ -549,9 +621,9 @@ class _SettingPageState extends State<SettingPage> {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14)),
                 ),
-                child: const Text(
-                  'Save',
-                  style: TextStyle(
+                child: Text(
+                  context.l10n.save,
+                  style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -566,20 +638,19 @@ class _SettingPageState extends State<SettingPage> {
                   final confirm = await showDialog<bool>(
                     context: context,
                     builder: (ctx) => AlertDialog(
-                      title: const Text('Log out'),
-                      content: const Text(
-                          'Are you sure you want to log out?'),
+                      title: Text(context.l10n.logout),
+                      content: Text(context.l10n.logoutConfirm),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(ctx, false),
-                          child: const Text('Cancel',
-                              style: TextStyle(color: Colors.grey)),
+                          child: Text(context.l10n.commonCancel,
+                              style: const TextStyle(color: Colors.grey)),
                         ),
                         TextButton(
                           onPressed: () => Navigator.pop(ctx, true),
-                          child: const Text('Log out',
+                          child: Text(context.l10n.logout,
                               style:
-                                  TextStyle(color: Color(0xFFFB755B))),
+                                  const TextStyle(color: Color(0xFFFB755B))),
                         ),
                       ],
                     ),
@@ -593,9 +664,9 @@ class _SettingPageState extends State<SettingPage> {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14)),
                 ),
-                child: const Text(
-                  'Log out',
-                  style: TextStyle(
+                child: Text(
+                  context.l10n.logout,
+                  style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -604,6 +675,11 @@ class _SettingPageState extends State<SettingPage> {
         ),
       ),
     );
+  }
+
+  // iOS 설정 앱의 Xalute 페이지를 열어 앱별 언어를 변경하도록 함
+  Future<void> _openAppLanguageSettings() async {
+    await launchUrl(Uri.parse('app-settings:'));
   }
 
   Widget _sectionLabel(String text) => Text(

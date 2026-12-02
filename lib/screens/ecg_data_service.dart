@@ -8,6 +8,13 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// ECG 판정 결과 키. 화면에는 번역된 문구(ecgNormal/ecgAbnormal/ecgAnalyzing)로 표시한다.
+class EcgResult {
+  static const normal = 'normal';
+  static const abnormal = 'abnormal';
+  static const analyzing = 'analyzing';
+}
+
 class EcgEntry {
   final DateTime dateTime;
   final String result;
@@ -48,7 +55,7 @@ class EcgDataService extends ChangeNotifier {
   static const _channel = MethodChannel('com.example.health/ecg');
   static const _baseUrl = 'http://35.216.60.242:9101';
 
-  // ECG Founder 분석 결과 캐시 (txtPath → '정상'/'이상 소견 의심')
+  // ECG Founder 분석 결과 캐시 (txtPath → EcgResult.normal/abnormal)
   final Map<String, String> _diagnosisResults = {};
 
   void updateDiagnosisResult(String txtPath, String result) {
@@ -259,7 +266,7 @@ class EcgDataService extends ChangeNotifier {
         final samplingRate = (item['samplingRate'] as num?)?.toInt() ?? 512;
 
         final timestamp = dateTime.millisecondsSinceEpoch;
-        final resultKey = resultStr == '정상' ? 'normal' : 'abnormal';
+        final resultKey = resultStr == EcgResult.normal ? EcgResult.normal : EcgResult.abnormal;
         final txtPath = '${dir.path}/ecg_${timestamp}_$resultKey.txt';
         final jsonPath = '${dir.path}/ecg_${timestamp}_$resultKey.json';
 
@@ -278,10 +285,10 @@ class EcgDataService extends ChangeNotifier {
         // HealthKit에는 r_peaks/distance 정보가 없으므로 빈 JSON
         await File(jsonPath).writeAsString('{}');
 
-        final color = resultStr.contains('이상') ? const Color(0xFFFB755B) : Colors.grey[700]!;
+        final color = resultKey == EcgResult.abnormal ? const Color(0xFFFB755B) : Colors.grey[700]!;
         _entries.add(EcgEntry(
           dateTime: dateTime,
-          result: resultStr,
+          result: resultKey,
           content: buffer.toString(),
           color: color,
           txtPath: txtPath,
@@ -316,9 +323,9 @@ class EcgDataService extends ChangeNotifier {
         final resultStr = parts[2].replaceAll('.txt', '');
 
         final timestamp = DateTime.fromMillisecondsSinceEpoch(int.parse(timestampStr));
-        final result = resultStr == 'normal' ? '정상'
-            : resultStr == 'abnormal' ? '이상 소견 의심'
-            : '분석 중';
+        final result = resultStr == 'normal' ? EcgResult.normal
+            : resultStr == 'abnormal' ? EcgResult.abnormal
+            : EcgResult.analyzing;
         final color = resultStr == 'normal' ? Colors.grey[700]!
             : resultStr == 'abnormal' ? const Color(0xFFFB755B)
             : Colors.grey;
@@ -376,7 +383,7 @@ class EcgDataService extends ChangeNotifier {
       final insertId = item['insertId'] as String? ?? item['id'] as String? ?? '';
 
       final resultKey = abnormal == 0 ? 'normal' : abnormal == 1 ? 'abnormal' : 'unknown';
-      final result = abnormal == 0 ? '정상' : abnormal == 1 ? '이상 소견 의심' : '분석 중';
+      final result = abnormal == 0 ? EcgResult.normal : abnormal == 1 ? EcgResult.abnormal : EcgResult.analyzing;
       final color = abnormal == 0 ? Colors.grey[700]!
           : abnormal == 1 ? const Color(0xFFFB755B)
           : Colors.grey;

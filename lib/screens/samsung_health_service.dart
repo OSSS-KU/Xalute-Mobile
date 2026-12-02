@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'daily_report_store.dart';
+import '../l10n/app_localizations.dart';
 
 // ─── 데이터 모델 ──────────────────────────────────────────────────────
 
@@ -87,9 +88,9 @@ class SamsungHealthSummary {
     return 30;
   }
 
-  String get totalSleepStr {
+  String totalSleepStr(AppLocalizations l10n) {
     final mins = totalSleepMinutes ?? 0;
-    return '${mins ~/ 60}시간 ${mins % 60}분';
+    return l10n.hoursMinutes(mins ~/ 60, mins % 60);
   }
 
   SamsungHealthSummary copyWith({

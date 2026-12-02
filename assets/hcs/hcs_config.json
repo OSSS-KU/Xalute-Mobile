@@ -1,0 +1,399 @@
+{
+  "configVersion": "2026-10-26.3-bundled-provisional",
+  "hcsA": {
+    "maxScore": 100,
+    "minItems": 1,
+    "deltaCapDefault": 0.6931,
+    "weights": {
+      "pulse": 0.2,
+      "spo2": 0.15,
+      "hrv": 0.2,
+      "rr": 0.1,
+      "vo2max": 0.15,
+      "bmi": 0.1,
+      "temp": 0.1
+    },
+    "groups": {
+      "young_m": {
+        "pulse": {
+          "opt": 48.0,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "tolerance": 25
+          }
+        },
+        "spo2": {
+          "opt": 100.0,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 100,
+            "bad": 90
+          }
+        },
+        "bmi": {
+          "opt": 23.5,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "tolerance": 8
+          }
+        },
+        "rr": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "center": 14,
+            "tolerance": 8
+          }
+        },
+        "hrv": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 60,
+            "bad": 15
+          }
+        },
+        "vo2max": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 45,
+            "bad": 25
+          }
+        }
+      },
+      "young_f": {
+        "pulse": {
+          "opt": 54.0,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "tolerance": 25
+          }
+        },
+        "spo2": {
+          "opt": 100.0,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 100,
+            "bad": 90
+          }
+        },
+        "bmi": {
+          "opt": 24.7,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "tolerance": 8
+          }
+        },
+        "rr": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "center": 14,
+            "tolerance": 8
+          }
+        },
+        "hrv": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 60,
+            "bad": 15
+          }
+        },
+        "vo2max": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 40,
+            "bad": 20
+          }
+        }
+      },
+      "middle_m": {
+        "pulse": {
+          "opt": 57.7,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "tolerance": 25
+          }
+        },
+        "spo2": {
+          "opt": 100.0,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 100,
+            "bad": 90
+          }
+        },
+        "bmi": {
+          "opt": 26.5,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "tolerance": 8
+          }
+        },
+        "rr": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "center": 14,
+            "tolerance": 8
+          }
+        },
+        "hrv": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 60,
+            "bad": 15
+          }
+        },
+        "vo2max": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 40,
+            "bad": 20
+          }
+        }
+      },
+      "middle_f": {
+        "pulse": {
+          "opt": 63.9,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "tolerance": 25
+          }
+        },
+        "spo2": {
+          "opt": 100.0,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 100,
+            "bad": 90
+          }
+        },
+        "bmi": {
+          "opt": 24.7,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "tolerance": 8
+          }
+        },
+        "rr": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "center": 14,
+            "tolerance": 8
+          }
+        },
+        "hrv": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 60,
+            "bad": 15
+          }
+        },
+        "vo2max": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 35,
+            "bad": 17
+          }
+        }
+      },
+      "old_m": {
+        "pulse": {
+          "opt": 54.8,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "tolerance": 25
+          }
+        },
+        "spo2": {
+          "opt": 100.0,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 100,
+            "bad": 90
+          }
+        },
+        "bmi": {
+          "opt": 25.7,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "tolerance": 8
+          }
+        },
+        "rr": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "center": 14,
+            "tolerance": 8
+          }
+        },
+        "hrv": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 60,
+            "bad": 15
+          }
+        },
+        "vo2max": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 32,
+            "bad": 15
+          }
+        }
+      },
+      "old_f": {
+        "pulse": {
+          "opt": 69.5,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "tolerance": 25
+          }
+        },
+        "spo2": {
+          "opt": 100.0,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 100,
+            "bad": 90
+          }
+        },
+        "bmi": {
+          "opt": 25.9,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "tolerance": 8
+          }
+        },
+        "rr": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "twoSided",
+            "center": 14,
+            "tolerance": 8
+          }
+        },
+        "hrv": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 60,
+            "bad": 15
+          }
+        },
+        "vo2max": {
+          "opt": null,
+          "rcs": null,
+          "provisional": {
+            "type": "oneSided",
+            "good": 28,
+            "bad": 13
+          }
+        }
+      }
+    },
+    "temperature": {
+      "rule": "abs_delta_median_7d",
+      "minBaselineNights": 1,
+      "thresholds": [
+        0.3,
+        0.6,
+        1.0
+      ],
+      "scores": [
+        10,
+        6.67,
+        3.33,
+        0
+      ]
+    }
+  },
+  "hcsB": {
+    "baselineWindowDays": 28,
+    "baselineGapDays": 2,
+    "minBaselineNights": 1,
+    "minVarsB": 1,
+    "minSleepHours": 3.0,
+    "directional": true,
+    "direction": {
+      "lnHRV": -1,
+      "pulse": 1,
+      "rr": 1,
+      "spo2": -1,
+      "temp": 1
+    },
+    "weights": {
+      "lnHRV": 0.45,
+      "pulse": 0.15,
+      "rr": 0.15,
+      "spo2": 0.15,
+      "temp": 0.1
+    },
+    "weightPreset": "team_initial",
+    "shrinkageLambda": 0.5,
+    "R0": null,
+    "sigmaFloor": {
+      "lnHRV": 0.05,
+      "pulse": 1.0,
+      "rr": 0.3,
+      "spo2": 0.5,
+      "temp": 0.1
+    },
+    "percentileNormal": 90,
+    "percentileAlert": 99,
+    "consecutiveNightsForAlert": 2,
+    "minNightsForPercentile": 20,
+    "fallbackThresholds": {
+      "caution": 6.0,
+      "alert": 12.0
+    },
+    "indexScaleK": 2.0
+  }
+}

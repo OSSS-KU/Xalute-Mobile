@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -11,6 +12,10 @@ import 'ecg_preview_card.dart';
 import 'ecg_page.dart';
 import 'main_tab_page.dart' as tabs;
 import 'setting_page.dart';
+import '../l10n/l10n.dart';
+import '../hcs/hcs_models.dart';
+import '../hcs/hcs_service.dart';
+import '../hcs/hcs_demo_picker.dart';
 
 // ── 데모용 목업 ──────────────────────────────────────────────────────
 // 데모 이미지를 위해 실제 데이터가 없을 때 건강/에너지/수면 점수를
@@ -30,22 +35,6 @@ const _mockSamsungSummary = SamsungHealthSummary(
   sleepHR: 56,
 );
 
-// 건강점수(웰니스) + 위험도 목업
-const _mockWellness = WellnessScore(
-  shortTerm: 86,
-  longTerm: 81,
-  usingPersonalBaseline: true,
-);
-final _mockNews2 = News2Result(
-  total: 0,
-  items: const {'spo2': 0, 'hr': 0, 'skinTemp': 0},
-  singleItem3: false,
-  action: News2Action.recordOnly,
-  measuredAt: DateTime(2026, 1, 1),
-);
-const double _mockSpo2 = 98;
-const double _mockHr = 72;     // 정상 안정 시 심박수 (bpm)
-const double _mockTemp = 36.5;  // 정상 체온 (°C)
 
 // 현재 버전에서는 Health 점수만 노출하고 Energy/Sleep 점수 카드는 숨긴다.
 // (점수 설명은 AppBar의 ? 버튼으로 대체)
@@ -108,6 +97,7 @@ class _VitalSignsPageState extends State<VitalSignsPage> {
           Provider.of<SamsungHealthService>(context, listen: false)
               .fetchSummary()
               .catchError((_) {}),
+        Provider.of<HcsService>(context, listen: false).refresh(),
       ]);
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -134,11 +124,11 @@ class _VitalSignsPageState extends State<VitalSignsPage> {
           showDialog(
             context: context,
             builder: (_) => AlertDialog(
-              content: const Text('Please check your watch connection.'),
+              content: Text(context.l10n.watchCheckConnection),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('OK')),
+                    child: Text(context.l10n.commonOk)),
               ],
             ),
           );
@@ -154,7 +144,7 @@ class _VitalSignsPageState extends State<VitalSignsPage> {
         showDialog(
           context: context,
           builder: (dctx) => AlertDialog(
-            content: const Text('Do you want to measure ECG on your watch?'),
+            content: Text(context.l10n.watchMeasureEcgConfirm),
             actions: [
               TextButton(
                 onPressed: () async {
@@ -167,21 +157,21 @@ class _VitalSignsPageState extends State<VitalSignsPage> {
                     });
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Watch app launched')));
+                          SnackBar(content: Text(context.l10n.watchAppLaunched)));
                     }
                   } catch (e) {
                     debugPrint('Watch app launch failed: $e');
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Failed to launch watch app: $e')));
+                          SnackBar(content: Text(context.l10n.watchAppLaunchFailed('$e'))));
                     }
                   }
                 },
-                child: const Text('OK'),
+                child: Text(context.l10n.commonOk),
               ),
               TextButton(
                   onPressed: () => Navigator.pop(dctx),
-                  child: const Text('Cancel')),
+                  child: Text(context.l10n.commonCancel)),
             ],
           ),
         );
@@ -196,7 +186,7 @@ class _VitalSignsPageState extends State<VitalSignsPage> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text('Failed to fetch data: $e')));
+              .showSnackBar(SnackBar(content: Text(context.l10n.dataFetchFailed('$e'))));
         }
       } finally {
         if (mounted) setState(() => _isLoading = false);
@@ -209,9 +199,9 @@ class _VitalSignsPageState extends State<VitalSignsPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: const Text(
-          'Daily Report',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        title: Text(
+          context.l10n.dailyReportTitle,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black87,
@@ -220,19 +210,19 @@ class _VitalSignsPageState extends State<VitalSignsPage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined),
-            tooltip: 'Settings',
+            tooltip: context.l10n.settingsTitle,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const SettingPage()),
             ),
           ),
           IconButton(
             icon: const Icon(Icons.help_outline),
-            tooltip: 'About your scores',
+            tooltip: context.l10n.scoreHelpTitle,
             onPressed: () => _showScoreHelp(
               context,
-              'About your scores',
+              context.l10n.scoreHelpTitle,
               const Color(0xFF34C759),
-              _scoreHelpEntries,
+              _scoreHelpEntries(context),
             ),
           ),
         ],
@@ -263,15 +253,15 @@ class _VitalSignsPageState extends State<VitalSignsPage> {
               child: Container(
                 color: Colors.black54,
                 alignment: Alignment.center,
-                child: const Column(
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircularProgressIndicator(color: Color(0xFFFB755B)),
-                    SizedBox(height: 16),
+                    const CircularProgressIndicator(color: Color(0xFFFB755B)),
+                    const SizedBox(height: 16),
                     Text(
-                      'Updating your daily report\nPlease wait a moment',
+                      context.l10n.dailyReportUpdating,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white, fontSize: 16),
+                      style: const TextStyle(color: Colors.white, fontSize: 16),
                     ),
                   ],
                 ),
@@ -298,7 +288,7 @@ class _EmptyState extends StatelessWidget {
           Icon(Icons.favorite_border, size: 72, color: Colors.grey.shade300),
           const SizedBox(height: 16),
           Text(
-            'No vital data measured yet',
+            context.l10n.vitalsEmptyTitle,
             style: TextStyle(
               fontSize: 16,
               color: Colors.grey.shade500,
@@ -307,7 +297,7 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Measure an ECG on your watch to see\nSpO2, heart rate, and skin temperature',
+            context.l10n.vitalsEmptyBody,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: Colors.grey.shade400),
           ),
@@ -338,7 +328,7 @@ class _MeasureEcgButton extends StatelessWidget {
             onPressed: isLoading ? null : onMeasure,
             icon: const Icon(Icons.monitor_heart, color: Colors.white),
             label: Text(
-              Platform.isIOS ? 'Fetch ECG' : 'Measure ECG',
+              Platform.isIOS ? context.l10n.ecgFetch : context.l10n.ecgMeasure,
               style: const TextStyle(
                   color: Colors.white, fontWeight: FontWeight.bold),
             ),
@@ -359,9 +349,9 @@ class _MeasureEcgButton extends StatelessWidget {
           child: OutlinedButton(
             onPressed: () => _showScoreHelp(
               context,
-              'Measuring ECG',
+              context.l10n.ecgHelpTitle,
               const Color(0xFFFB755B),
-              _ecgHelpEntries,
+              _ecgHelpEntries(context),
             ),
             style: OutlinedButton.styleFrom(
               shape: const CircleBorder(),
@@ -420,22 +410,7 @@ class _DataView extends StatelessWidget {
       shSummary = _demoMockSamsung ? _mockSamsungSummary : null;
     }
 
-    // 건강점수: 실제값 우선, 비어 있는 항목은 데모 목업으로 채운다(임시).
-    final realWellness = service.wellnessScore;
-    final wellness = realWellness ?? (_demoMockSamsung ? _mockWellness : null);
-    final double? wSpo2 = (realWellness != null && service.spo2Data.isNotEmpty)
-        ? service.spo2Avg
-        : (_demoMockSamsung ? _mockSpo2 : null);
-    final double? wHr = (realWellness != null && service.heartRateData.isNotEmpty)
-        ? service.hrAvg
-        : (_demoMockSamsung ? _mockHr : null);
-    final double? wTemp = (realWellness != null && service.skinTempData.isNotEmpty)
-        ? service.tempAvg
-        : (_demoMockSamsung ? _mockTemp : null);
-    final News2Result? wNews2 =
-        (realWellness != null && service.lastNews2Result != null)
-            ? service.lastNews2Result
-            : (_demoMockSamsung ? _mockNews2 : null);
+    final hcs = Provider.of<HcsService>(context);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -457,29 +432,19 @@ class _DataView extends StatelessWidget {
             const Icon(Icons.access_time, size: 14, color: Colors.grey),
             const SizedBox(width: 4),
             Text(
-              'Last measured: $timeStr',
+              context.l10n.lastMeasured(timeStr),
               style: const TextStyle(fontSize: 13, color: Colors.grey),
             ),
           ],
         ),
         const SizedBox(height: 14),
 
-        // 메인에는 "오늘의 점수"만 요약해서 보여주고,
-        // 탭하면 세부 지표 페이지로 이동한다.
-        // 현재 버전에서는 Health 점수만 노출한다.
-        if (wellness != null) ...[
-          _ScoreSummaryCard(
-            score: wellness.shortTerm.round(),
-            onTap: () => _openDetailPage(
-              context,
-              _WellnessScoreCard(
-                score: wellness,
-                spo2: wSpo2,
-                hr: wHr,
-                temp: wTemp,
-                news2: wNews2,
-              ),
-            ),
+        // 메인에는 심장 건강 점수(HCS-A/HCS-B)만 요약해서 보여주고,
+        // 탭하면 세부 지표 페이지로 이동한다. (HealthKit 기반이라 iOS만 지원)
+        if (hcs.isSupported) ...[
+          _HcsSummaryCard(
+            hcs: hcs,
+            onTap: () => _openHcsDetailPage(context),
           ),
           const SizedBox(height: 14),
         ],
@@ -493,7 +458,7 @@ class _DataView extends StatelessWidget {
             MaterialPageRoute(builder: (_) => const EcgResearchPage()),
           ),
           icon: const Icon(Icons.biotech),
-          label: const Text('ECG Analysis & Past Records'),
+          label: Text(context.l10n.ecgAnalysisAndRecords),
           style: OutlinedButton.styleFrom(
             foregroundColor: const Color(0xFF5E5CE6),
             side: const BorderSide(color: Color(0xFF5E5CE6)),
@@ -510,46 +475,134 @@ class _DataView extends StatelessWidget {
 }
 
 
-// ─── Score Summary Card (compact, tap → detail page) ─────────────────
+// ─── 점수 상세 페이지 ─────────────────────────────────────────────────
 
-void _openDetailPage(BuildContext context, Widget card) {
+void _openHcsDetailPage(BuildContext context) {
   Navigator.of(context).push(
     MaterialPageRoute(
-      builder: (_) => Scaffold(
+      builder: (ctx) => Scaffold(
         backgroundColor: const Color(0xFFF8F9FA),
         appBar: AppBar(
-          title: const Text('Health Score',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+          title: Text(ctx.l10n.heartCentricScore,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
           backgroundColor: Colors.white,
           foregroundColor: Colors.black87,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
+          actions: [
+            // 데모 데이터 전환 (실제 데이터 없이 화면·판정을 확인하는 용도)
+            IconButton(
+              icon: const Icon(Icons.science_outlined),
+              tooltip: ctx.l10n.hcsDemoData,
+              onPressed: () => showHcsDemoPicker(ctx),
+            ),
+          ],
         ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-          children: [card],
+        // 아래로 당기면 HealthKit(또는 데모) 데이터를 다시 불러와 재계산한다
+        body: RefreshIndicator(
+          color: _hcsAccent,
+          onRefresh: () => ctx.read<HcsService>().refresh(),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            children: const [_HcsDetail()],
+          ),
         ),
       ),
     ),
   );
 }
 
-class _ScoreSummaryCard extends StatelessWidget {
-  final int score;
+// ─── Heart Health Score (HCS-A / HCS-B) ──────────────────────────────
+
+const _hcsAccent = Color(0xFFFB755B);
+
+/// HCS-A 색상 (0–100 기준)
+Color _hcsAColor(double score) {
+  if (score >= 80) return const Color(0xFF34C759);
+  if (score >= 60) return const Color(0xFF30B0C7);
+  if (score >= 40) return const Color(0xFFFF9500);
+  return const Color(0xFFFF3B30);
+}
+
+Color _hcsBLevelColor(HcsBLevel level) {
+  switch (level) {
+    case HcsBLevel.normal:           return const Color(0xFF34C759);
+    case HcsBLevel.caution:          return const Color(0xFFFF9500);
+    case HcsBLevel.alert:            return const Color(0xFFFF3B30);
+    case HcsBLevel.insufficientData: return Colors.grey;
+  }
+}
+
+String _hcsBLevelLabel(AppLocalizations l10n, HcsBLevel level) {
+  switch (level) {
+    case HcsBLevel.normal:           return l10n.hcsBNormal;
+    case HcsBLevel.caution:          return l10n.hcsBCaution;
+    case HcsBLevel.alert:            return l10n.hcsBAlert;
+    case HcsBLevel.insufficientData: return l10n.hcsBInsufficient;
+  }
+}
+
+String _hcsVarLabel(AppLocalizations l10n, String key) {
+  switch (key) {
+    case 'pulse':  return l10n.hcsRestingHeartRate;
+    case 'spo2':   return l10n.hcsNightSpo2;
+    case 'hrv':    return l10n.hcsNightHrv;
+    case 'lnHRV':  return l10n.hcsNightHrv;
+    case 'rr':     return l10n.hcsNightRespiratoryRate;
+    case 'vo2max': return 'VO2 max';
+    case 'bmi':    return 'BMI';
+    case 'temp':   return l10n.hcsWristTempChange;
+  }
+  return key;
+}
+
+/// HCS-B의 pulse는 야간 심박이므로 HCS-A(안정시 심박)와 라벨을 구분한다.
+String _hcsBVarLabel(AppLocalizations l10n, String key) {
+  switch (key) {
+    case 'pulse': return l10n.hcsNightHeartRate;
+    case 'temp':  return l10n.hcsWristTemp;
+  }
+  return _hcsVarLabel(l10n, key);
+}
+
+/// 표시용 값 포맷. HRV는 SDNN(ms), 손목온도 변화는 |ΔT|.
+String _hcsFormat(AppLocalizations l10n, String key, double v) {
+  switch (key) {
+    case 'pulse':  return '${v.round()} bpm';
+    case 'spo2':   return '${v.toStringAsFixed(0)}%';
+    case 'hrv':    return '${v.round()} ms';
+    case 'lnHRV':  return '${exp(v).round()} ms';
+    case 'rr':     return l10n.hcsPerMinute(v.toStringAsFixed(1));
+    case 'vo2max': return '${v.toStringAsFixed(1)} ml/kg/min';
+    case 'bmi':    return v.toStringAsFixed(1);
+    case 'temp':   return '±${v.toStringAsFixed(2)}°C';
+  }
+  return v.toStringAsFixed(1);
+}
+
+String _hcsGroupLabel(AppLocalizations l10n, String group) {
+  final parts = group.split('_');
+  final age = parts[0] == 'young'
+      ? l10n.ageRange(18, 39)
+      : parts[0] == 'middle'
+          ? l10n.ageRange(40, 64)
+          : l10n.ageOrOlder(65);
+  final sex = parts[1] == 'm' ? l10n.sexMale : l10n.sexFemale;
+  return l10n.hcsAGroup(sex, age);
+}
+
+class _HcsSummaryCard extends StatelessWidget {
+  final HcsService hcs;
   final VoidCallback onTap;
 
-  const _ScoreSummaryCard({required this.score, required this.onTap});
-
-  Color _scoreColor(int s) {
-    if (s >= 80) return const Color(0xFF34C759);
-    if (s >= 60) return const Color(0xFF30B0C7);
-    if (s >= 40) return const Color(0xFFFF9500);
-    return const Color(0xFFFF3B30);
-  }
+  const _HcsSummaryCard({required this.hcs, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final color = _scoreColor(score);
+    final l10n = context.l10n;
+    final aScore = hcs.hcsA?.score;
+    final b = hcs.hcsB;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -570,32 +623,64 @@ class _ScoreSummaryCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF34C759).withValues(alpha: 0.12),
+                color: _hcsAccent.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.spa, color: Color(0xFF34C759), size: 20),
+              child: const Icon(Icons.favorite, color: _hcsAccent, size: 20),
             ),
             const SizedBox(width: 12),
-            const Text(
-              'Health Score',
-              style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87),
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      l10n.heartCentricScore,
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w600, color: Colors.black87),
+                    ),
+                  ),
+                  if (hcs.isDemo) ...[
+                    const SizedBox(width: 6),
+                    const _HcsDemoBadge(),
+                  ],
+                ],
+              ),
             ),
-            const Spacer(),
-            Text(
-              '$score',
-              style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                  color: color),
-            ),
-            const SizedBox(width: 2),
-            const Text(
-              ' /100',
-              style: TextStyle(fontSize: 13, color: Colors.grey),
-            ),
+            if (hcs.isLoading && !hcs.hasResult)
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2, color: _hcsAccent),
+              )
+            else
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text('HCS-A  ', style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+                      Text(
+                        aScore != null ? '${aScore.round()}' : '--',
+                        style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            color: aScore != null ? _hcsAColor(aScore) : Colors.grey.shade400),
+                      ),
+                      const Text(' /100', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    ],
+                  ),
+                  if (b != null) ...[
+                    const SizedBox(height: 4),
+                    _HcsLevelPill(level: b.level),
+                  ] else if (hcs.error != null) ...[
+                    const SizedBox(height: 4),
+                    Text(l10n.hcsLoadFailedShort,
+                        style: const TextStyle(fontSize: 11, color: Color(0xFFFF3B30))),
+                  ],
+                ],
+              ),
             const SizedBox(width: 6),
             const Icon(Icons.chevron_right, color: Colors.grey, size: 20),
           ],
@@ -605,236 +690,202 @@ class _ScoreSummaryCard extends StatelessWidget {
   }
 }
 
-// ─── Wellness Score Card ─────────────────────────────────────────────
-
-class _WellnessScoreCard extends StatefulWidget {
-  final WellnessScore score;
-  final double? spo2; // 평균값 (없으면 null)
-  final double? hr;
-  final double? temp;
-  final News2Result? news2;
-
-  const _WellnessScoreCard({
-    required this.score,
-    this.spo2,
-    this.hr,
-    this.temp,
-    this.news2,
-  });
-
-  @override
-  State<_WellnessScoreCard> createState() => _WellnessScoreCardState();
-}
-
-class _WellnessScoreCardState extends State<_WellnessScoreCard> {
-  static const _accent = Color(0xFF34C759);
-
-  Color _scoreColor(double s) {
-    if (s >= 80) return const Color(0xFF34C759);
-    if (s >= 60) return const Color(0xFF30B0C7);
-    if (s >= 40) return const Color(0xFFFF9500);
-    return const Color(0xFFFF3B30);
-  }
-
-  Color _actionColor(News2Action a) {
-    switch (a) {
-      case News2Action.recordOnly:     return const Color(0xFF34C759);
-      case News2Action.observe24h:     return const Color(0xFFFF9500);
-      case News2Action.immediateAlert: return const Color(0xFFFF3B30);
-    }
-  }
-
-  IconData _actionIcon(News2Action a) {
-    switch (a) {
-      case News2Action.recordOnly:     return Icons.check_circle_outline;
-      case News2Action.observe24h:     return Icons.schedule;
-      case News2Action.immediateAlert: return Icons.warning_amber_rounded;
-    }
-  }
-
-  Widget _buildRiskSection(News2Result result) {
-    final color = _actionColor(result.action);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(_actionIcon(result.action), color: color, size: 18),
-            const SizedBox(width: 6),
-            const Text(
-              'Health Risk',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87),
-            ),
-            const Spacer(),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                result.action.label,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              '${result.total}',
-              style: TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: color, height: 1.0),
-            ),
-            const SizedBox(width: 4),
-            const Padding(
-              padding: EdgeInsets.only(bottom: 5),
-              child: Text('pts', style: TextStyle(fontSize: 14, color: Colors.grey, fontWeight: FontWeight.w500)),
-            ),
-            const Spacer(),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                if (result.items.containsKey('spo2'))
-                  _News2ItemRow(label: 'SpO2', score: result.items['spo2']!),
-                if (result.items.containsKey('hr'))
-                  _News2ItemRow(label: 'Heart Rate', score: result.items['hr']!),
-                if (result.items.containsKey('skinTemp'))
-                  _News2ItemRow(label: 'Temp', score: result.items['skinTemp']!),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.info_outline, size: 14, color: color),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  result.action.description,
-                  style: TextStyle(fontSize: 12, color: color),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+class _HcsDemoBadge extends StatelessWidget {
+  const _HcsDemoBadge();
 
   @override
   Widget build(BuildContext context) {
-    final score = widget.score;
+    const color = Color(0xFF5E5CE6);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(context.l10n.hcsDemoBadge,
+          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color)),
+    );
+  }
+}
 
+class _HcsLevelPill extends StatelessWidget {
+  final HcsBLevel level;
+  const _HcsLevelPill({required this.level});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _hcsBLevelColor(level);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        'HCS-B · ${_hcsBLevelLabel(context.l10n, level)}',
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
+      ),
+    );
+  }
+}
+
+/// 상세 페이지 본문. HcsService 갱신을 반영하도록 Consumer로 감싼다.
+class _HcsDetail extends StatelessWidget {
+  const _HcsDetail();
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<HcsService>(
+      builder: (context, hcs, _) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (hcs.isLoading) ...[
+              const LinearProgressIndicator(color: _hcsAccent, minHeight: 2),
+              const SizedBox(height: 12),
+            ],
+            if (hcs.isDemo) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF5E5CE6).withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.science_outlined, size: 16, color: Color(0xFF5E5CE6)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(context.l10n.hcsDemoBanner,
+                          style: const TextStyle(fontSize: 12, color: Color(0xFF5E5CE6))),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+            if (hcs.error != null) ...[
+              _HcsErrorBox(message: hcs.error!, onRetry: hcs.refresh),
+              const SizedBox(height: 14),
+            ],
+            _HcsACard(result: hcs.hcsA),
+            const SizedBox(height: 14),
+            _HcsBCard(result: hcs.hcsB),
+            const SizedBox(height: 14),
+            const _HcsDisclaimer(),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _HcsErrorBox extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const _HcsErrorBox({required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    const red = Color(0xFFFF3B30);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+      decoration: BoxDecoration(
+        color: red.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.error_outline, color: red, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(context.l10n.hcsLoadFailed,
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: red)),
+                Text(message, style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+              ],
+            ),
+          ),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
+        ],
+      ),
+    );
+  }
+}
+
+class _HcsACard extends StatelessWidget {
+  final HcsAResult? result;
+
+  const _HcsACard({required this.result});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final a = result;
     return _HealthCard(
-      icon: Icons.spa,
-      iconColor: _accent,
-      title: 'Health Score',
-      subtitle: 'Vital Signs',
-      help: const [
-        _HelpEntry(
-          'What it means',
-          'A 0–100 wellness score based on your SpO2, heart rate and skin '
-              'temperature. The closer your vitals are to your normal range, '
-              'the higher the score.',
-        ),
-        _HelpEntry(
-          'Short-term (24h)',
-          'Your latest measurement compared with your own 28-day baseline. '
-              'It reflects how you are doing right now.',
-        ),
-        _HelpEntry(
-          'Long-term (28d)',
-          'Your 28-day average compared with a healthy population norm. '
-              'It reflects your overall recent trend.',
-        ),
-        _HelpEntry(
-          'SpO2 · Heart Rate · Temperature',
-          'The vital signs measured on your watch that feed the score. '
-              'Values shown are session averages.',
-        ),
-        _HelpEntry(
-          'Baseline',
-          'Once you have enough measurements (5+ in the last 7 days) the score '
-              'uses your personal baseline. Until then a population average is '
-              'used.',
-        ),
-        _HelpEntry(
-          'Health Risk',
-          'An early-warning check. Each vital gets 0–3 points; the total '
-              'suggests whether to simply record, observe for 24h, or seek '
-              'attention right away.',
-        ),
+      icon: Icons.groups,
+      iconColor: _hcsAccent,
+      title: 'HCS-A',
+      subtitle: l10n.hcsASubtitle,
+      help: [
+        _HelpEntry(l10n.helpWhatItMeans, l10n.hcsAHelpMeaning),
+        _HelpEntry(l10n.hcsAHelpItemsTitle, l10n.hcsAHelpItems),
+        _HelpEntry(l10n.hcsAHelpCoverageTitle, l10n.hcsAHelpCoverage),
+        _HelpEntry(l10n.hcsAHelpConditionsTitle, l10n.hcsAHelpConditions),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _BigScoreCircle(
-                score: score.shortTerm.round(),
-                maxScore: 100,
-                color: _scoreColor(score.shortTerm),
-                label: 'Short-term 24h',
-              ),
-              _BigScoreCircle(
-                score: score.longTerm.round(),
-                maxScore: 100,
-                color: _scoreColor(score.longTerm),
-                label: 'Long-term 28d',
-              ),
+          if (a == null)
+            Text(l10n.hcsNotCalculated, style: TextStyle(fontSize: 13, color: Colors.grey.shade500))
+          else if (a.reason != null)
+            Text(
+              a.reason == HcsAUnavailableReason.underage ? l10n.hcsAUnderage : l10n.hcsANoProfile,
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+            )
+          else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  a.score != null ? '${a.score!.round()}' : '--',
+                  style: TextStyle(
+                    fontSize: 40,
+                    fontWeight: FontWeight.w700,
+                    height: 1.0,
+                    color: a.score != null ? _hcsAColor(a.score!) : Colors.grey.shade400,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(' / ${a.maxScore.round()}',
+                      style: const TextStyle(fontSize: 14, color: Colors.grey)),
+                ),
+                const Spacer(),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (a.group != null)
+                      Text(_hcsGroupLabel(l10n, a.group!),
+                          style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+                    Text(l10n.hcsACoverage(a.available, a.total),
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              ],
+            ),
+            if (a.score == null) ...[
+              const SizedBox(height: 8),
+              Text(l10n.hcsANeedMoreItems(a.minItems),
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
             ],
-          ),
-          const SizedBox(height: 18),
-          // 각 vital 지표를 막대로 표시(optimal 구간 + 현재값 마커)
-          _MetricRangeBar(
-            icon: Icons.air,
-            label: 'SpO2',
-            color: const Color(0xFF4E9AF1),
-            value: widget.spo2,
-            unit: '%',
-            min: 90,
-            max: 100,
-            optimalLow: 95,
-            optimalHigh: 100,
-          ),
-          _MetricRangeBar(
-            icon: Icons.favorite,
-            label: 'Heart Rate',
-            color: const Color(0xFFFB755B),
-            value: widget.hr,
-            unit: ' bpm',
-            min: 40,
-            max: 130,
-            optimalLow: 50,
-            optimalHigh: 90,
-          ),
-          _MetricRangeBar(
-            icon: Icons.thermostat,
-            label: 'Temperature',
-            color: const Color(0xFFFF9500),
-            value: widget.temp,
-            unit: '°C',
-            min: 30,
-            max: 39,
-            optimalLow: 33,
-            optimalHigh: 37,
-            decimals: 1,
-          ),
-          if (widget.news2 != null) ...[
             const SizedBox(height: 14),
-            Divider(height: 1, color: Colors.grey.shade200),
-            const SizedBox(height: 14),
-            _buildRiskSection(widget.news2!),
+            for (final item in a.items) _HcsAItemRow(item: item),
           ],
         ],
       ),
@@ -842,44 +893,186 @@ class _WellnessScoreCardState extends State<_WellnessScoreCard> {
   }
 }
 
-class _News2ItemRow extends StatelessWidget {
-  final String label;
-  final int score;
+class _HcsAItemRow extends StatelessWidget {
+  final HcsAItem item;
+  const _HcsAItemRow({required this.item});
 
-  const _News2ItemRow({required this.label, required this.score});
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final String status;
+    Color statusColor = Colors.grey.shade500;
+    switch (item.status) {
+      case HcsAItemStatus.ok:
+        status = '${item.score!.toStringAsFixed(1)} / 10';
+        statusColor = _hcsAColor(item.score! * 10);
+        break;
+      case HcsAItemStatus.pending:
+        status = l10n.hcsNoData;
+        break;
+      case HcsAItemStatus.noData:
+        status = l10n.hcsNoData;
+        break;
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(_hcsVarLabel(l10n, item.key),
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+                ),
+                if (item.weight > 0)
+                  Text('  ${(item.weight * 100).round()}%',
+                      style: TextStyle(fontSize: 10, color: Colors.grey.shade400)),
+              ],
+            ),
+          ),
+          if (item.value != null)
+            Text(_hcsFormat(l10n, item.key, item.value!),
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 64,
+            child: Text(status,
+                textAlign: TextAlign.right,
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: statusColor)),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-  Color get _color {
-    if (score == 0) return Colors.grey;
-    if (score == 1) return const Color(0xFFFF9500);
-    if (score == 2) return Colors.deepOrange;
-    return const Color(0xFFFF3B30);
+class _HcsBCard extends StatelessWidget {
+  final HcsBResult? result;
+  const _HcsBCard({required this.result});
+
+  String _levelDescription(AppLocalizations l10n, HcsBResult b) {
+    switch (b.level) {
+      case HcsBLevel.normal:  return l10n.hcsBNormalDescription;
+      case HcsBLevel.caution: return l10n.hcsBCautionDescription;
+      case HcsBLevel.alert:   return l10n.hcsBAlertDescription;
+      case HcsBLevel.insufficientData:
+        switch (b.reason) {
+          case HcsBInsufficientReason.learningBaseline:
+            return l10n.hcsBLearning(b.baselineNights, b.requiredBaselineNights);
+          case HcsBInsufficientReason.tooFewVariables:
+            return l10n.hcsBTooFewVariables;
+          case HcsBInsufficientReason.noLastNight:
+          case null:
+            return l10n.hcsBNoLastNight;
+        }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final b = result;
+    final color = b == null ? Colors.grey : _hcsBLevelColor(b.level);
+    final causes = b == null ? const <String>[] : b.mainContributors;
+    return _HealthCard(
+      icon: Icons.insights,
+      iconColor: const Color(0xFF5E5CE6),
+      title: 'HCS-B',
+      subtitle: l10n.hcsBSubtitle,
+      help: [
+        _HelpEntry(l10n.helpWhatItMeans, l10n.hcsBHelpMeaning),
+        _HelpEntry(l10n.hcsBHelpBaselineTitle, l10n.hcsBHelpBaseline),
+        _HelpEntry(l10n.hcsBHelpLevelsTitle, l10n.hcsBHelpLevels),
+        _HelpEntry(l10n.hcsBHelpIndexTitle, l10n.hcsBHelpIndex),
+        _HelpEntry(l10n.hcsBHelpGuideTitle, l10n.hcsBHelpGuide),
+      ],
+      child: b == null
+          ? Text(l10n.hcsNotCalculated, style: TextStyle(fontSize: 13, color: Colors.grey.shade500))
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _HcsLevelPill(level: b.level),
+                    const Spacer(),
+                    if (b.index != null) ...[
+                      Text(l10n.hcsBIndexLabel,
+                          style: TextStyle(fontSize: 11, color: Colors.grey.shade500)),
+                      const SizedBox(width: 6),
+                      Text('${b.index!.round()}',
+                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: color)),
+                      const Text(' /100', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.07),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(_levelDescription(l10n, b),
+                      style: TextStyle(fontSize: 12, color: color)),
+                ),
+                if (b.level != HcsBLevel.normal && causes.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.hcsBMainFactors(causes.map((v) => _hcsBVarLabel(l10n, v)).join(', ')),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                ],
+                if (b.availableVars.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  for (final v in b.availableVars)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(_hcsBVarLabel(l10n, v),
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+                          ),
+                          Text(
+                            _hcsBFormat(l10n, v, b.tonight[v]!),
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.hcsBUsual(_hcsBFormat(l10n, v, b.baselineMedian[v]!)),
+                            style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ],
+            ),
+    );
+  }
+
+  String _hcsBFormat(AppLocalizations l10n, String v, double x) =>
+      v == 'temp' ? '${x.toStringAsFixed(2)}°C' : _hcsFormat(l10n, v, x);
+}
+
+class _HcsDisclaimer extends StatelessWidget {
+  const _HcsDisclaimer();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$label  ', style: const TextStyle(fontSize: 11, color: Colors.grey)),
-          Container(
-            width: 22,
-            height: 22,
-            decoration: BoxDecoration(
-              color: _color.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(5),
+          for (final line in [l10n.hcsDisclaimerNotMedical, l10n.hcsDisclaimerHcsB, l10n.hcsDisclaimerSymptoms])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text('· $line', style: TextStyle(fontSize: 11, height: 1.4, color: Colors.grey.shade500)),
             ),
-            alignment: Alignment.center,
-            child: Text(
-              '$score',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: _color,
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -915,33 +1108,14 @@ class _EnergyScoreCardState extends State<_EnergyScoreCard> {
     return _HealthCard(
       icon: Icons.bolt,
       iconColor: _accent,
-      title: 'Energy Score',
+      title: context.l10n.energyScore,
       subtitle: 'Samsung Health',
-      help: const [
-        _HelpEntry(
-          'What it means',
-          'A 0–100 score from Samsung Health estimating how much energy you '
-              'have available today. Higher means you are better recovered and '
-              'ready for activity.',
-        ),
-        _HelpEntry(
-          'Activity',
-          'Based on your activity and calories burned the previous day.',
-        ),
-        _HelpEntry(
-          'Sleep',
-          'Last night\'s total sleep time and sleep quality feed the score.',
-        ),
-        _HelpEntry(
-          'Sleep HR',
-          'Average heart rate during sleep. A lower resting heart rate usually '
-              'means better recovery.',
-        ),
-        _HelpEntry(
-          'Sleep HRV',
-          'Heart-rate variability during sleep, a marker of nervous-system '
-              'recovery. Shown as “--” when your device does not provide it.',
-        ),
+      help: [
+        _HelpEntry(context.l10n.helpWhatItMeans, context.l10n.energyHelpMeaning),
+        _HelpEntry(context.l10n.activity, context.l10n.energyHelpActivity),
+        _HelpEntry(context.l10n.sleep, context.l10n.energyHelpSleep),
+        _HelpEntry(context.l10n.sleepHr, context.l10n.energyHelpSleepHr),
+        _HelpEntry(context.l10n.sleepHrv, context.l10n.energyHelpSleepHrv),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -953,7 +1127,7 @@ class _EnergyScoreCardState extends State<_EnergyScoreCard> {
                 score: score?.toInt(),
                 maxScore: 100,
                 color: score != null ? _scoreColor(score) : Colors.grey.shade300,
-                label: 'Today',
+                label: context.l10n.today,
               ),
               const SizedBox(width: 20),
               // 서브 메트릭 목록 (실제 측정 value)
@@ -963,19 +1137,19 @@ class _EnergyScoreCardState extends State<_EnergyScoreCard> {
                   children: [
                     _SubMetricRow(
                       icon: Icons.directions_run,
-                      label: 'Activity',
-                      value: 'Yesterday',
+                      label: context.l10n.activity,
+                      value: context.l10n.yesterday,
                       color: const Color(0xFF34C759),
                     ),
                     _SubMetricRow(
                       icon: Icons.bedtime,
-                      label: 'Sleep',
-                      value: totalSleep != null ? widget.summary.totalSleepStr : '--',
+                      label: context.l10n.sleep,
+                      value: totalSleep != null ? widget.summary.totalSleepStr(context.l10n) : '--',
                       color: const Color(0xFF5E9BF0),
                     ),
                     _SubMetricRow(
                       icon: Icons.waves,
-                      label: 'Sleep HRV',
+                      label: context.l10n.sleepHrv,
                       value: '--',
                       color: const Color(0xFFFF9500),
                     ),
@@ -988,7 +1162,7 @@ class _EnergyScoreCardState extends State<_EnergyScoreCard> {
           // 수면 중 심박수 — optimal 구간 + 현재값 막대
           _MetricRangeBar(
             icon: Icons.favorite,
-            label: 'Sleep HR',
+            label: context.l10n.sleepHr,
             color: const Color(0xFFFB755B),
             value: sleepHR,
             unit: ' bpm',
@@ -1037,39 +1211,19 @@ class _SleepScoreCardState extends State<_SleepScoreCard> {
     return _HealthCard(
       icon: Icons.bedtime,
       iconColor: _accent,
-      title: 'Sleep Score',
+      title: context.l10n.sleepScore,
       subtitle: Platform.isIOS ? 'Apple Health' : 'Samsung Health',
       help: [
         _HelpEntry(
-          'What it means',
-          'A 0–100 score for last night\'s sleep quality from '
-              '${Platform.isIOS ? 'Apple Health' : 'Samsung Health'}. It combines '
-              'how long and how well you slept.',
+          context.l10n.helpWhatItMeans,
+          context.l10n.sleepHelpMeaning(
+              Platform.isIOS ? 'Apple Health' : 'Samsung Health'),
         ),
-        const _HelpEntry(
-          'Total sleep time',
-          '7–9 hours scores highest. Sleeping too little or too much lowers '
-              'the score.',
-        ),
-        const _HelpEntry(
-          'Sleep cycles',
-          'The number of times you entered REM sleep. More complete cycles '
-              '(around 4–5) means more restorative sleep.',
-        ),
-        const _HelpEntry(
-          'Awake / restless',
-          'Time spent awake or restless during the night. Less is better.',
-        ),
-        const _HelpEntry(
-          'Physical recovery (Deep)',
-          'Share of deep sleep, which restores your body. About 20% of total '
-              'sleep is ideal.',
-        ),
-        const _HelpEntry(
-          'Mental recovery (REM)',
-          'Share of REM sleep, which supports memory and mood. About 25% of '
-              'total sleep is ideal.',
-        ),
+        _HelpEntry(context.l10n.totalSleepTime, context.l10n.sleepHelpTotal),
+        _HelpEntry(context.l10n.sleepCycles, context.l10n.sleepHelpCycles),
+        _HelpEntry(context.l10n.awakeRestless, context.l10n.sleepHelpAwake),
+        _HelpEntry(context.l10n.physicalRecoveryDeep, context.l10n.sleepHelpDeep),
+        _HelpEntry(context.l10n.mentalRecoveryRem, context.l10n.sleepHelpRem),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1081,7 +1235,7 @@ class _SleepScoreCardState extends State<_SleepScoreCard> {
                 score: s.sleepScore,
                 maxScore: 100,
                 color: s.sleepScore != null ? _scoreColor(s.sleepScore!) : Colors.grey.shade300,
-                label: 'Last night',
+                label: context.l10n.lastNight,
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -1096,12 +1250,12 @@ class _SleepScoreCardState extends State<_SleepScoreCard> {
                       const SizedBox(height: 10),
                     ],
                     Text(
-                      'Total sleep  ${s.totalSleepStr}',
+                      context.l10n.totalSleepValue(s.totalSleepStr(context.l10n)),
                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Deep ${deepPct.toStringAsFixed(0)}%  ·  REM ${remPct.toStringAsFixed(0)}%  ·  Cycles ${s.sleepCycleCount ?? 0}',
+                      context.l10n.sleepStageSummary(deepPct.toStringAsFixed(0), remPct.toStringAsFixed(0), s.sleepCycleCount ?? 0),
                       style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
                     ),
                   ],
@@ -1113,25 +1267,25 @@ class _SleepScoreCardState extends State<_SleepScoreCard> {
 
           // 5개 서브컴포넌트 — 실제 측정 value
           _SleepSubRow(
-            label: 'Total sleep time',
-            value: s.totalSleepStr,
+            label: context.l10n.totalSleepTime,
+            value: s.totalSleepStr(context.l10n),
             color: const Color(0xFF5E9BF0),
           ),
           _SleepSubRow(
-            label: 'Sleep cycles',
+            label: context.l10n.sleepCycles,
             value: '${s.sleepCycleCount ?? 0}',
             color: _accent,
           ),
           _SleepSubRow(
-            label: 'Awake / restless',
-            value: '$awake min',
+            label: context.l10n.awakeRestless,
+            value: context.l10n.minutesValue(awake),
             color: const Color(0xFFFF9500),
           ),
           const SizedBox(height: 4),
           // 회복 지표 — optimal 구간(권장 비율) + 현재값 막대
           _MetricRangeBar(
             icon: Icons.self_improvement,
-            label: 'Physical recovery (Deep)',
+            label: context.l10n.physicalRecoveryDeep,
             color: const Color(0xFF34C759),
             value: total > 0 ? deepPct : null,
             unit: '%',
@@ -1142,7 +1296,7 @@ class _SleepScoreCardState extends State<_SleepScoreCard> {
           ),
           _MetricRangeBar(
             icon: Icons.psychology,
-            label: 'Mental recovery (REM)',
+            label: context.l10n.mentalRecoveryRem,
             color: const Color(0xFFFB755B),
             value: total > 0 ? remPct : null,
             unit: '%',
@@ -1245,51 +1399,25 @@ class _HelpEntry {
 }
 
 /// ECG 측정이 무엇을 하는지 설명(Daily Report·기록 화면 상단 도움말 공용).
-const _ecgHelpEntries = [
-  _HelpEntry(
-    'What it does',
-    'Measuring an ECG on your watch records your heart\'s electrical activity '
-        'to screen for irregular rhythms such as atrial fibrillation.',
-  ),
-  _HelpEntry(
-    'Vital signs captured',
-    'Each measurement also collects your SpO2, heart rate and skin '
-        'temperature at the same time.',
-  ),
-  _HelpEntry(
-    'Feeds your daily report',
-    'These readings automatically update your Health Score, Health Risk and '
-        'the rest of your daily report.',
-  ),
-  _HelpEntry(
-    'Saved to records',
-    'Every measurement is stored on the calendar under the Records tab, so '
-        'you can track your heart health over time.',
-  ),
-];
+List<_HelpEntry> _ecgHelpEntries(BuildContext context) => [
+      // iOS는 Apple Watch ECG 앱으로 측정한 기록을 HealthKit에서 가져오고,
+      // 바이탈도 ECG와 별개로 건강 앱에서 읽는다.
+      _HelpEntry(context.l10n.ecgHelpWhatTitle,
+          Platform.isIOS ? context.l10n.ecgHelpWhatIos : context.l10n.ecgHelpWhat),
+      _HelpEntry(
+          Platform.isIOS ? context.l10n.ecgHelpVitalsTitleIos : context.l10n.ecgHelpVitalsTitle,
+          Platform.isIOS ? context.l10n.ecgHelpVitalsIos : context.l10n.ecgHelpVitals),
+      _HelpEntry(context.l10n.ecgHelpReportTitle, context.l10n.ecgHelpReport),
+      _HelpEntry(context.l10n.ecgHelpRecordsTitle, context.l10n.ecgHelpRecords),
+    ];
 
 /// Daily Report 상단 (?) 버튼에서 보여줄 점수 설명.
-const _scoreHelpEntries = [
-  _HelpEntry(
-    'Health Score',
-    'A 0–100 wellness score based on how close your SpO2, heart rate and skin '
-        'temperature are to your normal range. Higher is better.',
-  ),
-  _HelpEntry(
-    'Short-term (24h)',
-    'Your latest measurement compared with your own baseline — how you are '
-        'doing right now.',
-  ),
-  _HelpEntry(
-    'Health Risk',
-    'An early-warning check. Each vital gets 0–3 points; the total suggests '
-        'whether to simply record, observe for 24h, or seek attention.',
-  ),
-  _HelpEntry(
-    'Tip',
-    'Tap the score card to open its detailed metrics and guidance.',
-  ),
-];
+List<_HelpEntry> _scoreHelpEntries(BuildContext context) => [
+      _HelpEntry('HCS-A', context.l10n.scoreHelpHcsA),
+      _HelpEntry('HCS-B', context.l10n.scoreHelpHcsB),
+      _HelpEntry(context.l10n.scoreHelpTipTitle, context.l10n.scoreHelpTip),
+      _HelpEntry(context.l10n.scoreHelpDisclaimerTitle, context.l10n.hcsDisclaimerNotMedical),
+    ];
 
 /// 카드 헤더 우측의 (?) 버튼. 탭하면 점수 설명 바텀시트를 연다.
 class _ScoreHelpButton extends StatelessWidget {
@@ -1307,7 +1435,7 @@ class _ScoreHelpButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       icon: Icon(Icons.help_outline, size: 20, color: Colors.grey.shade400),
-      tooltip: 'About this score',
+      tooltip: context.l10n.scoreHelpButtonTooltip,
       splashRadius: 20,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -1518,7 +1646,6 @@ class _MetricRangeBar extends StatelessWidget {
   final double max;
   final double optimalLow;
   final double optimalHigh;
-  final int decimals;
 
   const _MetricRangeBar({
     required this.icon,
@@ -1530,7 +1657,6 @@ class _MetricRangeBar extends StatelessWidget {
     required this.max,
     required this.optimalLow,
     required this.optimalHigh,
-    this.decimals = 0,
   });
 
   static const _okColor = Color(0xFF34C759);
@@ -1539,7 +1665,7 @@ class _MetricRangeBar extends StatelessWidget {
   double _frac(double v) =>
       max > min ? ((v - min) / (max - min)).clamp(0.0, 1.0) : 0.0;
 
-  String _fmt(double v) => v.toStringAsFixed(decimals);
+  String _fmt(double v) => v.toStringAsFixed(0);
 
   @override
   Widget build(BuildContext context) {
@@ -1573,7 +1699,7 @@ class _MetricRangeBar extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    inRange ? 'Optimal' : 'Check',
+                    inRange ? context.l10n.rangeOptimal : context.l10n.rangeCheck,
                     style: TextStyle(
                         fontSize: 10, fontWeight: FontWeight.w600, color: valueColor),
                   ),
@@ -1655,7 +1781,7 @@ class _MetricRangeBar extends StatelessWidget {
             children: [
               Text('${_fmt(min)}$unit',
                   style: TextStyle(fontSize: 10, color: Colors.grey.shade400)),
-              Text('Optimal ${_fmt(optimalLow)}–${_fmt(optimalHigh)}$unit',
+              Text(context.l10n.rangeOptimalValue('${_fmt(optimalLow)}–${_fmt(optimalHigh)}$unit'),
                   style: const TextStyle(
                       fontSize: 10,
                       color: _okColor,
@@ -1736,10 +1862,10 @@ class _SleepStageBar extends StatelessWidget {
         const SizedBox(height: 4),
         Row(
           children: [
-            _LegendDot(color: const Color(0xFF3478F6), label: 'Deep'),
-            _LegendDot(color: const Color(0xFF7B61FF), label: 'REM'),
-            _LegendDot(color: const Color(0xFF5AC8FA), label: 'Light'),
-            _LegendDot(color: Colors.grey.shade300, label: 'Awake'),
+            _LegendDot(color: const Color(0xFF3478F6), label: context.l10n.sleepStageDeep),
+            _LegendDot(color: const Color(0xFF7B61FF), label: context.l10n.sleepStageRem),
+            _LegendDot(color: const Color(0xFF5AC8FA), label: context.l10n.sleepStageLight),
+            _LegendDot(color: Colors.grey.shade300, label: context.l10n.sleepStageAwake),
           ],
         ),
       ],

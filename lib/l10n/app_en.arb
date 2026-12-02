@@ -1,0 +1,429 @@
+{
+  "@@locale": "en",
+  "settingsLanguage": "Language",
+  "settingsLanguageCurrent": "English",
+  "settingsLanguageHint": "Change the app language in iOS Settings",
+  "commonOk": "OK",
+  "commonCancel": "Cancel",
+  "watchCheckConnection": "Please check your watch connection.",
+  "watchMeasureEcgConfirm": "Do you want to measure ECG on your watch?",
+  "watchAppLaunched": "Watch app launched",
+  "watchAppLaunchFailed": "Failed to launch watch app: {error}",
+  "@watchAppLaunchFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dataFetchFailed": "Failed to fetch data: {error}",
+  "@dataFetchFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyReportTitle": "Daily Report",
+  "settingsTitle": "Settings",
+  "scoreHelpTitle": "About your scores",
+  "dailyReportUpdating": "Updating your daily report\nPlease wait a moment",
+  "vitalsEmptyTitle": "No vital data measured yet",
+  "vitalsEmptyBody": "Measure an ECG on your watch to see\nSpO2, heart rate, and skin temperature",
+  "ecgFetch": "Fetch ECG",
+  "ecgMeasure": "Measure ECG",
+  "ecgHelpTitle": "Measuring ECG",
+  "lastMeasured": "Last measured: {time}",
+  "@lastMeasured": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ecgAnalysisAndRecords": "ECG Analysis & Past Records",
+  "heartRate": "Heart Rate",
+  "helpWhatItMeans": "What it means",
+  "energyScore": "Energy Score",
+  "energyHelpMeaning": "A 0–100 score from Samsung Health estimating how much energy you have available today. Higher means you are better recovered and ready for activity.",
+  "activity": "Activity",
+  "energyHelpActivity": "Based on your activity and calories burned the previous day.",
+  "sleep": "Sleep",
+  "energyHelpSleep": "Last night's total sleep time and sleep quality feed the score.",
+  "sleepHr": "Sleep HR",
+  "energyHelpSleepHr": "Average heart rate during sleep. A lower resting heart rate usually means better recovery.",
+  "sleepHrv": "Sleep HRV",
+  "energyHelpSleepHrv": "Heart-rate variability during sleep, a marker of nervous-system recovery. Shown as “--” when your device does not provide it.",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "sleepScore": "Sleep Score",
+  "sleepHelpMeaning": "A 0–100 score for last night's sleep quality from {source}. It combines how long and how well you slept.",
+  "@sleepHelpMeaning": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "totalSleepTime": "Total sleep time",
+  "sleepHelpTotal": "7–9 hours scores highest. Sleeping too little or too much lowers the score.",
+  "sleepCycles": "Sleep cycles",
+  "sleepHelpCycles": "The number of times you entered REM sleep. More complete cycles (around 4–5) means more restorative sleep.",
+  "awakeRestless": "Awake / restless",
+  "sleepHelpAwake": "Time spent awake or restless during the night. Less is better.",
+  "physicalRecoveryDeep": "Physical recovery (Deep)",
+  "sleepHelpDeep": "Share of deep sleep, which restores your body. About 20% of total sleep is ideal.",
+  "mentalRecoveryRem": "Mental recovery (REM)",
+  "sleepHelpRem": "Share of REM sleep, which supports memory and mood. About 25% of total sleep is ideal.",
+  "lastNight": "Last night",
+  "totalSleepValue": "Total sleep  {duration}",
+  "@totalSleepValue": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepStageSummary": "Deep {deep}%  ·  REM {rem}%  ·  Cycles {cycles}",
+  "@sleepStageSummary": {
+    "placeholders": {
+      "deep": {
+        "type": "String"
+      },
+      "rem": {
+        "type": "String"
+      },
+      "cycles": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesValue": "{minutes} min",
+  "@minutesValue": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutes": "{hours}h {minutes}m",
+  "@hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ecgHelpWhatTitle": "What it does",
+  "ecgHelpWhat": "Measuring an ECG on your watch records your heart's electrical activity to screen for irregular rhythms such as atrial fibrillation.",
+  "ecgHelpVitalsTitle": "Vital signs captured",
+  "ecgHelpVitals": "Each measurement also collects your SpO2, heart rate and skin temperature at the same time.",
+  "ecgHelpReportTitle": "Feeds your daily report",
+  "ecgHelpReport": "These readings are automatically reflected in your daily report.",
+  "ecgHelpRecordsTitle": "Saved to records",
+  "ecgHelpRecords": "Every measurement is saved to your records calendar, so you can track your heart health over time.",
+  "scoreHelpTipTitle": "Tip",
+  "scoreHelpTip": "Tap the score card to open its detailed metrics and guidance.",
+  "scoreHelpButtonTooltip": "About this score",
+  "rangeOptimal": "Optimal",
+  "rangeCheck": "Check",
+  "rangeOptimalValue": "Optimal {range}",
+  "@rangeOptimalValue": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepStageDeep": "Deep",
+  "sleepStageRem": "REM",
+  "sleepStageLight": "Light",
+  "sleepStageAwake": "Awake",
+  "viewCalendarAndRecords": "View calendar & records",
+  "refresh": "Refresh",
+  "totalMeasurements": "Total measurements",
+  "abnormalFindings": "Possible abnormalities",
+  "ecgAbnormal": "Possibly abnormal",
+  "ecgNormal": "Normal",
+  "recordsCalendar": "Records Calendar",
+  "ecgAnalysis": "ECG Analysis",
+  "ecgAnalysisHelpTooltip": "About ECG Analysis",
+  "pastRecords": "Past records",
+  "ecgAnalysisHelpHowTitle": "How it works",
+  "ecgAnalysisHelpHow": "Your single-lead watch recording is analysed by AI to screen for irregular heart rhythms such as atrial fibrillation.",
+  "ecgAnalysisHelpAiTitle": "What AI looks for",
+  "ecgAnalysisHelpAi": "The model flags patterns associated with AMI, IMI and LMI — types of myocardial infarction — when probability exceeds 70 %.",
+  "ecgAnalysisHelpViewTitle": "Viewing results",
+  "ecgAnalysisHelpView": "Tap any record below to open the full waveform, lead selector, and detailed findings from the analysis.",
+  "ecgAnalysisHelpDisclaimerTitle": "Disclaimer",
+  "ecgAnalysisHelpDisclaimer": "This is a screening tool only. It does not replace a clinical ECG or medical diagnosis. Consult a doctor if you have concerns.",
+  "ecgEmptyTitle": "No ECG recorded yet",
+  "ecgEmptyBody": "Measure an ECG to see a detailed analysis",
+  "hoursMinutesShort": "{hours}h {minutes}m",
+  "@hoursMinutesShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesShort": "{minutes}m",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyReport": "Monthly Report",
+  "monthlyReportSubtitle": "Monthly average · vs last month",
+  "ecgMeasurementHelpTooltip": "About ECG measurement",
+  "scores": "Scores",
+  "energy": "Energy",
+  "totalSleep": "Total sleep",
+  "deepSleep": "Deep sleep",
+  "remSleep": "REM sleep",
+  "vitals": "Vitals",
+  "ecgMeasurements": "ECG measurements",
+  "thisMonthVsLastMonth": "This month vs last month",
+  "noDataLastMonth": "No data last month",
+  "thisMonth": "This month",
+  "lastMonth": "Last month",
+  "ecgHelpSavedHereTitle": "Saved here",
+  "ecgHelpSavedHere": "Every measurement is stored on this calendar, so you can track your heart health over time.",
+  "noScoreRecordForDay": "No score record for this day",
+  "scoreSummaryForDay": "{date} · Score summary",
+  "@scoreSummaryForDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noWaveformData": "No waveform data",
+  "abnormalFindingSuspected": "Abnormal finding suspected",
+  "noneDetected": "None detected",
+  "todaysEcg": "Today's ECG",
+  "findings": "Findings",
+  "analysing": "Analysing…",
+  "selectLead": "Select Lead",
+  "noDataForLead": "No data available for this lead.",
+  "leadLabel": "Lead {lead}",
+  "@leadLabel": {
+    "placeholders": {
+      "lead": {
+        "type": "String"
+      }
+    }
+  },
+  "pinchToZoom": "Pinch to zoom",
+  "normalRhythm": "Normal rhythm",
+  "aiDetectedIrregularity": "AI detected possible irregularity",
+  "aiNoIrregularity": "No irregularity detected by AI",
+  "date": "Date",
+  "device": "Device",
+  "profileSaved": "Profile saved successfully.",
+  "saveFailed": "Failed to save: {error}",
+  "@saveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "changeProfilePhoto": "Change profile photo",
+  "takePhoto": "Take a photo",
+  "chooseFromGallery": "Choose from gallery",
+  "useDefaultPhoto": "Use default photo",
+  "changePhoto": "Change photo",
+  "personalInfo": "Personal Info",
+  "name": "Name",
+  "enterName": "Enter your name",
+  "phone": "Phone",
+  "enterPhone": "Enter your phone number",
+  "dateOfBirth": "Date of birth",
+  "selectDate": "Select date",
+  "address": "Address",
+  "streetAddress": "Street address",
+  "searchAddress": "Search for address",
+  "detailedAddress": "Detailed address",
+  "enterDetailedAddress": "Enter detailed address",
+  "save": "Save",
+  "logout": "Log out",
+  "logoutConfirm": "Are you sure you want to log out?",
+  "googleLoginFailed": "An error occurred while signing in with Google: {error}",
+  "@googleLoginFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appleLoginFailed": "An error occurred while signing in with Apple: {error}",
+  "@appleLoginFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "signInWithGoogle": "Sign in with Google",
+  "signInWithApple": "Sign in with Apple",
+  "heartCentricScore": "Heart Centric Score",
+  "hcsBNormal": "Normal",
+  "hcsBCaution": "Caution",
+  "hcsBAlert": "Alert",
+  "hcsBInsufficient": "Not enough data",
+  "hcsRestingHeartRate": "Resting heart rate",
+  "hcsNightSpo2": "SpO2 (overnight)",
+  "hcsNightHrv": "HRV (SDNN, overnight)",
+  "hcsNightRespiratoryRate": "Respiratory rate (overnight)",
+  "hcsWristTempChange": "Wrist temperature change",
+  "hcsNightHeartRate": "Heart rate (overnight)",
+  "hcsWristTemp": "Wrist temperature (overnight)",
+  "hcsPerMinute": "{value}/min",
+  "@hcsPerMinute": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sexMale": "Male",
+  "sexFemale": "Female",
+  "hcsAGroup": "{sex} · {age}",
+  "@hcsAGroup": {
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "hcsASubtitle": "Compared with people of your sex and age",
+  "hcsAHelpMeaning": "A 0–100 score of your heart health compared with people of the same sex and age group. Each metric is scored 0–10 and combined as a weighted average.",
+  "hcsAHelpItemsTitle": "Metrics",
+  "hcsAHelpItems": "Resting heart rate, overnight SpO2, HRV and respiratory rate, VO2 max, BMI and wrist temperature change. Metrics without data are shown as “No data” and are not counted.",
+  "hcsAHelpCoverageTitle": "Coverage",
+  "hcsAHelpCoverage": "When only some metrics are available, their weights are rescaled to add up to 100%. A score is calculated as long as at least one metric is available.",
+  "hcsNotCalculated": "Not calculated yet.",
+  "hcsAUnderage": "HCS-A is available for users aged 18 or older.",
+  "hcsANoProfile": "Set your sex and date of birth in the Health app to calculate HCS-A.",
+  "hcsACoverage": "Calculated from {available} of {total} metrics",
+  "@hcsACoverage": {
+    "placeholders": {
+      "available": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hcsANeedMoreItems": "At least {count} metrics are needed to calculate a score.",
+  "@hcsANeedMoreItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hcsNoData": "No data",
+  "hcsAHelpConditionsTitle": "Measurement guide",
+  "hcsAHelpConditions": "Set up the following and each metric is recorded automatically.\n• Resting heart rate: wear your watch during the day.\n• Overnight SpO2: turn on background measurements in Watch Settings > Blood Oxygen, and sleep wearing your watch.\n• Overnight HRV and respiratory rate: turn on a sleep schedule and Sleep tracking in Health > Sleep, and sleep at least 3 hours wearing your watch.\n• VO2 max: record an outdoor walk, run or hike with the Workout app on your watch.\n• BMI: enter your height and weight in the Health app.\n• Wrist temperature change: turn on Sleep tracking and sleep wearing your watch. It is calculated once you have nights recorded at least two days apart.\nIf there is nothing in the last 7 days, the most recent single day is used.",
+  "hcsBSubtitle": "Last night compared with your usual",
+  "hcsBNormalDescription": "Similar to your usual.",
+  "hcsBCautionDescription": "A little different from your usual.",
+  "hcsBAlertDescription": "Very different from your usual. Check how you feel.",
+  "hcsBLearning": "Learning your baseline ({nights}/{required} nights)",
+  "@hcsBLearning": {
+    "placeholders": {
+      "nights": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "hcsBTooFewVariables": "Not enough metrics were measured last night.",
+  "hcsBNoLastNight": "No data from last night.",
+  "hcsBHelpMeaning": "Compares last night’s sleep-time vitals (HRV, heart rate, respiratory rate, SpO2, wrist temperature) with your own recent baseline to spot unusual changes.",
+  "hcsBHelpBaselineTitle": "Baseline",
+  "hcsBHelpBaseline": "Your baseline is built from the 28 nights before the last 2 days. One valid night per metric is enough to start; results get more reliable as more nights are recorded.",
+  "hcsBHelpLevelsTitle": "Levels",
+  "hcsBHelpLevels": "Normal, Caution or Alert, based on how unusual last night was compared with your own past nights. Alert requires 2 unusual nights in a row.",
+  "hcsBHelpIndexTitle": "Deviation index",
+  "hcsBHelpIndex": "0–100. Higher means closer to your usual. It is a personal measure and not meant for comparing with others.",
+  "hcsBHelpGuideTitle": "Measurement guide",
+  "hcsBHelpGuide": "HCS-B compares what is recorded while you sleep with your usual nights. Set up the following and it is recorded automatically.\n• Turn on a sleep schedule and Sleep tracking in Health > Sleep, and sleep at least 3 hours wearing your watch. (overnight heart rate, HRV, respiratory rate, wrist temperature)\n• Turn on background measurements in Watch Settings > Blood Oxygen. (overnight SpO2)\n• It is calculated once you have last night's record and one from at least two days earlier. Wearing your watch every night makes the result more reliable.",
+  "hcsBIndexLabel": "Deviation index",
+  "hcsBMainFactors": "Main factors: {factors}",
+  "@hcsBMainFactors": {
+    "placeholders": {
+      "factors": {
+        "type": "String"
+      }
+    }
+  },
+  "hcsBUsual": "(usual {value})",
+  "@hcsBUsual": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "hcsDisclaimerNotMedical": "HCS is not a medical device and does not diagnose disease.",
+  "hcsDisclaimerHcsB": "An HCS-B alert means “different from your usual”; causes vary, including lack of sleep, alcohol, exercise or stress.",
+  "hcsDisclaimerSymptoms": "If you have symptoms such as chest pain or shortness of breath, contact a medical facility regardless of your score.",
+  "scoreHelpHcsA": "Your heart health compared with people of the same sex and age group (0–100).",
+  "scoreHelpHcsB": "Whether last night was different from your usual, based on your own 28-day baseline.",
+  "scoreHelpDisclaimerTitle": "Note",
+  "hcsBIndexMonthly": "HCS-B deviation index",
+  "hcsLoadFailed": "Could not load the Heart Centric Score",
+  "hcsLoadFailedShort": "Failed to load",
+  "retry": "Retry",
+  "skinTemperature": "Skin temperature",
+  "ageRange": "{from}–{to}",
+  "@ageRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "ageOrOlder": "{age}+",
+  "@ageOrOlder": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "ecgHelpWhatIos": "Record an ECG with the ECG app on your Apple Watch, then tap “Fetch ECG” to bring it in from the Health app. It records your heart's electrical activity to screen for irregular rhythms such as atrial fibrillation.",
+  "ecgHelpVitalsTitleIos": "Vital signs from the Health app",
+  "ecgHelpVitalsIos": "SpO2, heart rate and wrist temperature are read from the Health app (Apple Watch), separately from ECG recordings.",
+  "ecgEmptyBodyIos": "Record an ECG on your Apple Watch and fetch it to see a detailed analysis",
+  "developerOptions": "Developer options",
+  "hcsDemoData": "Heart Centric Score demo",
+  "hcsDemoHint": "Shows the Heart Centric Score screens with generated sample data instead of your Health app data.",
+  "hcsDemoOff": "Off (real data)",
+  "hcsDemoNormal": "Normal",
+  "hcsDemoCaution": "Caution (1 unusual night)",
+  "hcsDemoAlert": "Alert (2 unusual nights in a row)",
+  "hcsDemoLearning": "Learning baseline",
+  "hcsDemoBadge": "Demo",
+  "hcsDemoBanner": "Showing demo data, not your real measurements."
+}

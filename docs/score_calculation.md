@@ -4,71 +4,39 @@
 (UI에서는 이 설명을 제거했으며, 실제 산정 로직은 본 문서를 기준으로 한다.)
 
 관련 코드:
-- 건강점수 / 위험도: `lib/screens/vital_signs_service.dart`
+- Heart Centric Score(HCS-A / HCS-B): `lib/hcs/` (계산 엔진), `ios/Runner/AppDelegate.swift`의 `fetchHcsInputs` (HealthKit 원본 조회)
 - 에너지 / 수면 점수: `lib/screens/samsung_health_service.dart`, `android/app/src/main/kotlin/com/example/xalute/MainActivity.kt`
 
 ---
 
-## 1. 건강점수 (Wellness Score)
+## 1. Heart Centric Score (HCS)
 
-자체 측정값(SpO2 / 심박수 / 피부온도)을 baseline과 비교해 0~100으로 산출.
+기존 건강점수(단기 24h / 장기 28일)와 건강 위험도(개선 NEWS2)는 제거하고 HCS로 대체했다.
+정의와 수식은 `HCS_spec_iOS_HealthKit.md`(v0.1)를 따른다. 여기에는 구현상 결정 사항만 적는다.
 
-### 가중치 (weight)
-| 항목 | weight | 정규화 후 |
-|------|--------|-----------|
-| 심박수 (HR) | 0.25 | 50% |
-| 산소포화도 (SpO2) | 0.15 | 30% |
-| 피부온도 (SkinTemp) | 0.10 | 20% |
-| 호흡수 (RR) | — | 미측정(제외) |
-| HRV | — | 미측정(제외) |
+- **HCS-A** (인구집단 대비, **0–100**): 성별 × 나이군 6그룹, 항목별 0–10점 → 가중 평균 `100 × Σwᵢsᵢ / (10 × Σwᵢ)` (가용 항목끼리 가중치 재정규화). 명세의 0–70 합산 대신 100점 가중 평균을 쓰고, ECG는 HCS-A에서 제외했다.
+- **HCS-B** (개인 baseline 대비): 야간 레코드 5변수의 가중 Mahalanobis 거리 → 정상 / 주의 / 경고 + 편차 지수(0–100).
 
-> 호흡수·HRV는 현재 센서로 수집 불가 → 제외하고 남은 항목의 weight 합으로 정규화한다.
-> (측정 가능한 항목만 합산 후 `score = Σ(devScore·weight) / Σ(weight)`)
-
-### 항목별 점수 (devScore)
-```
-devScore(value, baseline) = clamp(100 - |value - mean| / std * 25, 0, 100)
-```
-- baseline에서 1σ 벗어날 때마다 25점 감점. (mean에 가까울수록 100점)
-
-### 단기(24h) vs 장기(28일)
-- **단기**: 최근 측정 세션 평균값 vs 28일 baseline
-- **장기**: 28일 누적 평균값 vs 인구 표준(population norm)
-
-### baseline
-- 윈도우: 28일. 항목별 표본 **3개 이상**이어야 개인 baseline 사용, 미만이면 인구 표준 사용.
-- 개인화 적용 조건(`usingPersonalBaseline`): 최근 **7일 내 측정 5회 이상**.
-- 인구 표준값:
-  | 항목 | mean | std |
-  |------|------|-----|
-  | HR | 70 | 12 |
-  | SpO2 | 97.5 | 1.2 |
-  | SkinTemp | 33.0 | 1.2 |
+### 구현 메모
+- 계산 엔진은 Flutter 앱 구조에 맞춰 **Dart**(`lib/hcs`)로 구현했다. Swift는 HealthKit 샘플만 넘긴다.
+- 파라미터는 `assets/hcs/hcs_config.json`(번들 기본값)에서 읽는다. Remote Config 다운로드는 아직 미연동.
+- 번들 기본값의 RCS 계수는 미확정이라 `null`로 두고, 대신 **임시 선형 규칙(`provisional`)**으로 점수를 낸다. RCS 계수가 들어오면 그 항목은 RCS가 우선한다. 화면에 "임시"로 표시된다.
+  | 항목 | 가중치(임시) | 임시 규칙 |
+  |---|---|---|
+  | 안정시 심박 | 0.20 | 그룹 최적값 ±25 bpm에서 0점 |
+  | 야간 SpO2 | 0.15 | 100%에서 10점, 90%에서 0점 |
+  | 야간 HRV (SDNN) | 0.20 | 60 ms 이상 10점, 15 ms 이하 0점 |
+  | 야간 호흡수 | 0.10 | 14회/분 ±8에서 0점 |
+  | VO2max | 0.15 | 그룹별 good/bad (예: 청년 남 45/25) |
+  | BMI | 0.10 | 그룹 최적값 ±8에서 0점 |
+  | 손목 온도 변화 | 0.10 | 아래 단순 규칙 |
+- Temperature 단순 규칙: `|ΔT|` 중앙값이 `thresholds[i]` 이하이면 `scores[i]`점 (기본 `[0.3, 0.6, 1.0]` → `[10, 6.67, 3.33, 0]`). 자리표시자.
+- HCS-B 분위수 임계값은 baseline 각 밤을 leave-one-out으로 평가한 d² 분포에서 구한다(상관행렬 R은 전체 baseline 것을 재사용). 표본이 `minNightsForPercentile`(기본 20) 미만이면 `fallbackThresholds`를 쓴다.
+- 데이터 소스는 현재 HealthKit(iOS)만 지원한다. Android에서는 Heart Centric Score 카드를 표시하지 않는다.
 
 ---
 
-## 2. 건강 위험도 (개선 NEWS2)
-
-항목별 0~3점을 합산. `item = max(σ기반 점수, 절대 임계 점수)`.
-
-### σ 기반 점수
-`s = |value - mean| / std` → `s≤1:0, s≤2:1, s≤3:2, 그 외:3`
-
-### 절대 임계(floor)
-| 항목 | 3점 | 2점 | 1점 | 0점 |
-|------|-----|-----|-----|-----|
-| SpO2 | ≤91 | ≤93 | ≤95 | 그 외 |
-| HR | ≤40 또는 ≥131 | ≤50 또는 ≥111 | ≥91 | 그 외 |
-| SkinTemp | ≤30 또는 ≥39 | ≤31 또는 ≥38 | ≤32 또는 ≥37 | 그 외 |
-
-### 조치(action)
-- 총점 ≥ 4 **또는** 단일 항목 3점 → **즉시 경고** (immediateAlert)
-- 총점 ≥ 1 → **경과 관찰** (observe24h)
-- 그 외 → **정상** (recordOnly)
-
----
-
-## 3. 에너지 점수 (Samsung Health)
+## 2. 에너지 점수 (Samsung Health)
 
 헤드라인 점수는 **Samsung Health SDK가 산출한 완성값**을 그대로 읽어온다
 (`DataType.EnergyScoreType.ENERGY_SCORE`, 전날~오늘 중 최신 1건). 내부 알고리즘은 비공개.
@@ -83,7 +51,7 @@ devScore(value, baseline) = clamp(100 - |value - mean| / std * 25, 0, 100)
 
 ---
 
-## 4. 수면 점수 (Samsung Health)
+## 3. 수면 점수 (Samsung Health)
 
 헤드라인 점수는 **Samsung SDK `SLEEP_SCORE`** 값을 그대로 사용. 서브컴포넌트는 단계별 시간으로 자체 계산.
 

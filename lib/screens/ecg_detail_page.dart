@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'ecg_data_service.dart';
+import '../l10n/l10n.dart';
 
 class EcgDetailPage extends StatefulWidget {
   final String txtPath;
@@ -164,7 +165,7 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
               }
             }
           });
-          final diagnosisResult = diagnoses.isEmpty ? '정상' : '이상 소견 의심';
+          final diagnosisResult = diagnoses.isEmpty ? EcgResult.normal : EcgResult.abnormal;
           if (widget.txtPath.isNotEmpty) {
             Provider.of<EcgDataService>(context, listen: false)
                 .updateDiagnosisResult(widget.txtPath, diagnosisResult);
@@ -202,7 +203,7 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
         Padding(
           padding: const EdgeInsets.only(left: 2, bottom: 10),
           child: Text(
-            'Select Lead',
+            context.l10n.selectLead,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -290,7 +291,7 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
                 size: 36, color: Colors.grey.shade300),
             const SizedBox(height: 8),
             Text(
-              'No data available for this lead.',
+              context.l10n.noDataForLead,
               style: TextStyle(fontSize: 13, color: Colors.grey.shade400),
             ),
           ],
@@ -465,7 +466,7 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isAbnormal = widget.result == '이상 소견 의심' ||
+    final isAbnormal = widget.result == EcgResult.abnormal ||
         highProbabilityDiagnoses.isNotEmpty;
     final resultColor =
         isAbnormal ? const Color(0xFFFB755B) : const Color(0xFF34C759);
@@ -477,9 +478,9 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
         foregroundColor: Colors.black87,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        title: const Text(
-          'ECG Analysis',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        title: Text(
+          context.l10n.ecgAnalysis,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         actions: [
           if (!isLoading)
@@ -563,7 +564,7 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                'Lead ${_leadLabels[selectedLead]}',
+                                context.l10n.leadLabel(_leadLabels[selectedLead]),
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
@@ -576,7 +577,7 @@ class _EcgDetailPageState extends State<EcgDetailPage> {
                                 size: 14, color: Colors.grey.shade400),
                             const SizedBox(width: 4),
                             Text(
-                              'Pinch to zoom',
+                              context.l10n.pinchToZoom,
                               style: TextStyle(
                                   fontSize: 11, color: Colors.grey.shade400),
                             ),
@@ -669,8 +670,8 @@ class _InfoCard extends StatelessWidget {
                   children: [
                     Text(
                       isAbnormal
-                          ? 'Abnormal finding suspected'
-                          : 'Normal rhythm',
+                          ? context.l10n.abnormalFindingSuspected
+                          : context.l10n.normalRhythm,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -679,8 +680,8 @@ class _InfoCard extends StatelessWidget {
                     ),
                     Text(
                       isAbnormal
-                          ? 'AI detected possible irregularity'
-                          : 'No irregularity detected by AI',
+                          ? context.l10n.aiDetectedIrregularity
+                          : context.l10n.aiNoIrregularity,
                       style: TextStyle(
                           fontSize: 11, color: resultColor.withValues(alpha: 0.8)),
                     ),
@@ -697,21 +698,21 @@ class _InfoCard extends StatelessWidget {
               children: [
                 _InfoRow(
                   icon: Icons.calendar_today_outlined,
-                  label: 'Date',
-                  value: DateFormat('MMM d, yyyy  HH:mm').format(timestamp),
+                  label: context.l10n.date,
+                  value: DateFormat.yMMMd().add_Hm().format(timestamp),
                 ),
                 const _Divider(),
                 _InfoRow(
                   icon: Icons.watch_outlined,
-                  label: 'Device',
+                  label: context.l10n.device,
                   value: deviceType,
                 ),
                 const _Divider(),
                 _InfoRow(
                   icon: Icons.biotech_outlined,
-                  label: 'Findings',
+                  label: context.l10n.findings,
                   value: diagnoses.isEmpty
-                      ? 'None detected'
+                      ? context.l10n.noneDetected
                       : diagnoses.join(', '),
                   valueColor: diagnoses.isEmpty ? null : const Color(0xFFFB755B),
                 ),

@@ -2,36 +2,34 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 하루치 점수 스냅샷 (건강/위험도/에너지/수면).
+/// 하루치 점수 스냅샷 (심장 건강 점수/에너지/수면).
 /// 측정·조회가 끝날 때마다 해당 날짜 레코드에 병합 저장된다.
 class DailyReport {
-  final double? wellShort;   // 건강점수 단기 (24h)
-  final double? wellLong;    // 건강점수 장기 (28일)
-  final int? news2Total;     // 건강 위험도 총점
-  final String? news2Action; // recordOnly / observe24h / immediateAlert
+  final double? hcsA;        // HCS-A 인구집단 대비 점수 (0–100)
+  final double? hcsBIndex;   // HCS-B 편차 지수 (0–100, 높을수록 평소와 비슷)
+  final String? hcsBLevel;   // HCS-B 이상 수준: normal / caution / alert / insufficientData
   final double? energy;      // 삼성 에너지 점수
   final int? sleep;          // 삼성 수면 점수
 
   /// 데이터 수집용 세부 측정값(raw value). 예:
   /// { "spo2": {"avg":.., "min":.., "max":.., "values":[..]},
-  ///   "hr": {...}, "skinTemp": {...}, "news2Items": {...},
+  ///   "hr": {...}, "skinTemp": {...}, "hcsConfigVersion": "..",
   ///   "totalSleepMinutes": .., "deepSleepMinutes": .., "sleepHR": .. }
   final Map<String, dynamic>? details;
 
   const DailyReport({
-    this.wellShort,
-    this.wellLong,
-    this.news2Total,
-    this.news2Action,
+    this.hcsA,
+    this.hcsBIndex,
+    this.hcsBLevel,
     this.energy,
     this.sleep,
     this.details,
   });
 
   bool get isEmpty =>
-      wellShort == null &&
-      wellLong == null &&
-      news2Total == null &&
+      hcsA == null &&
+      hcsBIndex == null &&
+      hcsBLevel == null &&
       energy == null &&
       sleep == null &&
       (details == null || details!.isEmpty);
@@ -44,10 +42,9 @@ class DailyReport {
             ? null
             : {...?details, ...?o.details};
     return DailyReport(
-      wellShort: o.wellShort ?? wellShort,
-      wellLong: o.wellLong ?? wellLong,
-      news2Total: o.news2Total ?? news2Total,
-      news2Action: o.news2Action ?? news2Action,
+      hcsA: o.hcsA ?? hcsA,
+      hcsBIndex: o.hcsBIndex ?? hcsBIndex,
+      hcsBLevel: o.hcsBLevel ?? hcsBLevel,
       energy: o.energy ?? energy,
       sleep: o.sleep ?? sleep,
       details: mergedDetails,
@@ -55,20 +52,18 @@ class DailyReport {
   }
 
   Map<String, dynamic> toJson() => {
-        if (wellShort != null) 'wellShort': wellShort,
-        if (wellLong != null) 'wellLong': wellLong,
-        if (news2Total != null) 'news2Total': news2Total,
-        if (news2Action != null) 'news2Action': news2Action,
+        if (hcsA != null) 'hcsA': hcsA,
+        if (hcsBIndex != null) 'hcsBIndex': hcsBIndex,
+        if (hcsBLevel != null) 'hcsBLevel': hcsBLevel,
         if (energy != null) 'energy': energy,
         if (sleep != null) 'sleep': sleep,
         if (details != null && details!.isNotEmpty) 'details': details,
       };
 
   factory DailyReport.fromJson(Map<String, dynamic> j) => DailyReport(
-        wellShort: (j['wellShort'] as num?)?.toDouble(),
-        wellLong: (j['wellLong'] as num?)?.toDouble(),
-        news2Total: (j['news2Total'] as num?)?.toInt(),
-        news2Action: j['news2Action'] as String?,
+        hcsA: (j['hcsA'] as num?)?.toDouble(),
+        hcsBIndex: (j['hcsBIndex'] as num?)?.toDouble(),
+        hcsBLevel: j['hcsBLevel'] as String?,
         energy: (j['energy'] as num?)?.toDouble(),
         sleep: (j['sleep'] as num?)?.toInt(),
         details: (j['details'] as Map?)?.cast<String, dynamic>(),
@@ -111,21 +106,20 @@ class DailyReportStore extends ChangeNotifier {
   }
 
   /// 오늘 날짜 레코드에 점수를 증분 병합한다.
-  /// 건강점수는 VitalSignsService, 에너지/수면은 SamsungHealthService에서 호출.
+  /// 심장 건강 점수는 HcsService, 바이탈 세부값은 VitalSignsService,
+  /// 에너지/수면은 SamsungHealthService에서 호출.
   Future<void> mergeToday({
-    double? wellShort,
-    double? wellLong,
-    int? news2Total,
-    String? news2Action,
+    double? hcsA,
+    double? hcsBIndex,
+    String? hcsBLevel,
     double? energy,
     int? sleep,
     Map<String, dynamic>? details,
   }) async {
     final incoming = DailyReport(
-      wellShort: wellShort,
-      wellLong: wellLong,
-      news2Total: news2Total,
-      news2Action: news2Action,
+      hcsA: hcsA,
+      hcsBIndex: hcsBIndex,
+      hcsBLevel: hcsBLevel,
       energy: energy,
       sleep: sleep,
       details: details,

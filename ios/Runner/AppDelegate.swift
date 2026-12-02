@@ -7,6 +7,8 @@ import HealthKit
   private let healthStore = HKHealthStore()
   private var watchChannel: FlutterMethodChannel?
   private var observersSetUp = false
+  private var authInFlight = false
+  private var authWaiters: [(Bool, Error?) -> Void] = []
 
   override func application(
     _ application: UIApplication,
@@ -48,12 +50,57 @@ import HealthKit
       guard let self = self else { return }
       if call.method == "fetchVitalSigns" {
         self.fetchVitalSigns(completion: flutterResult)
+      } else if call.method == "fetchHcsInputs" {
+        let days = (call.arguments as? [String: Any])?["days"] as? Int ?? 60
+        self.fetchHcsInputs(days: days, completion: flutterResult)
       } else {
         flutterResult(FlutterMethodNotImplemented)
       }
     }
 
     return result
+  }
+
+  // ─── HealthKit 권한 ─────────────────────────────────────────────
+  // 바이탈·HCS·ECG 조회가 앱 시작 시 동시에 권한을 요청하면 시트가 겹쳐 실패할 수 있으므로,
+  // 앱이 읽는 타입 전체를 한 번에 요청하고 진행 중인 요청에는 대기열로 합류시킨다.
+
+  private func allReadTypes() -> Set<HKObjectType> {
+    var types: Set<HKObjectType> = [
+      HKCharacteristicType.characteristicType(forIdentifier: .biologicalSex)!,
+      HKCharacteristicType.characteristicType(forIdentifier: .dateOfBirth)!,
+      HKQuantityType.quantityType(forIdentifier: .heartRate)!,
+      HKQuantityType.quantityType(forIdentifier: .restingHeartRate)!,
+      HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN)!,
+      HKQuantityType.quantityType(forIdentifier: .respiratoryRate)!,
+      HKQuantityType.quantityType(forIdentifier: .oxygenSaturation)!,
+      HKQuantityType.quantityType(forIdentifier: .vo2Max)!,
+      HKQuantityType.quantityType(forIdentifier: .bodyMassIndex)!,
+      HKQuantityType.quantityType(forIdentifier: .height)!,
+      HKQuantityType.quantityType(forIdentifier: .bodyMass)!,
+      HKCategoryType.categoryType(forIdentifier: .sleepAnalysis)!,
+      HKObjectType.electrocardiogramType(),
+    ]
+    if #available(iOS 16.0, *) {
+      types.insert(HKQuantityType.quantityType(forIdentifier: .appleSleepingWristTemperature)!)
+    }
+    return types
+  }
+
+  private func authorizeHealthKit(_ completion: @escaping (Bool, Error?) -> Void) {
+    DispatchQueue.main.async {
+      self.authWaiters.append(completion)
+      guard !self.authInFlight else { return }
+      self.authInFlight = true
+      self.healthStore.requestAuthorization(toShare: nil, read: self.allReadTypes()) { success, error in
+        DispatchQueue.main.async {
+          let waiters = self.authWaiters
+          self.authWaiters = []
+          self.authInFlight = false
+          waiters.forEach { $0(success, error) }
+        }
+      }
+    }
   }
 
   // ─── Vital Signs ────────────────────────────────────────────────
@@ -64,15 +111,7 @@ import HealthKit
       return
     }
 
-    var readTypes: Set<HKObjectType> = [
-      HKQuantityType.quantityType(forIdentifier: .heartRate)!,
-      HKQuantityType.quantityType(forIdentifier: .oxygenSaturation)!,
-    ]
-    if #available(iOS 16.0, *) {
-      readTypes.insert(HKQuantityType.quantityType(forIdentifier: .appleSleepingWristTemperature)!)
-    }
-
-    healthStore.requestAuthorization(toShare: nil, read: readTypes) { [weak self] success, error in
+    authorizeHealthKit { [weak self] success, error in
       guard let self = self else { return }
       guard success else {
         DispatchQueue.main.async {
@@ -191,6 +230,170 @@ import HealthKit
     }
   }
 
+  // ─── HCS 입력 (심장 건강 점수) ─────────────────────────────────────
+  // 집계·점수 계산은 Dart(lib/hcs)에서 하고, 여기서는 HealthKit 원본 샘플만 넘긴다.
+  // 수면 의존 변수(HR, SDNN, RR, SpO2)는 asleep 구간 안의 샘플만 조회한다.
+
+  private func fetchHcsInputs(days: Int, completion: @escaping FlutterResult) {
+    guard HKHealthStore.isHealthDataAvailable() else {
+      completion(FlutterError(code: "UNAVAILABLE", message: "HealthKit is not available on this device", details: nil))
+      return
+    }
+
+    authorizeHealthKit { [weak self] success, error in
+      guard let self = self else { return }
+      guard success else {
+        DispatchQueue.main.async {
+          completion(FlutterError(code: "AUTH_FAILED", message: error?.localizedDescription ?? "HealthKit authorization failed", details: nil))
+        }
+        return
+      }
+      self.queryHcsInputs(days: days) { payload in
+        DispatchQueue.main.async { completion(payload) }
+      }
+    }
+  }
+
+  private func queryHcsInputs(days: Int, completion: @escaping ([String: Any]) -> Void) {
+    let now = Date()
+    let since = now.addingTimeInterval(-Double(days + 1) * 86400)
+    var payload: [String: Any] = [:]
+    let lock = NSLock()
+    func put(_ key: String, _ value: Any) {
+      lock.lock(); payload[key] = value; lock.unlock()
+    }
+
+    // 프로필 (성별·생년월일)
+    if let sex = try? healthStore.biologicalSex().biologicalSex {
+      switch sex {
+      case .male: put("sex", "male")
+      case .female: put("sex", "female")
+      case .other: put("sex", "other")
+      default: put("sex", "notSet")
+      }
+    }
+    if let dob = try? healthStore.dateOfBirthComponents(),
+       let y = dob.year, let m = dob.month, let d = dob.day {
+      put("birthDate", String(format: "%04d-%02d-%02d", y, m, d))
+    }
+
+    let sleepType = HKCategoryType.categoryType(forIdentifier: .sleepAnalysis)!
+    let sleepPredicate = HKQuery.predicateForSamples(withStart: since, end: now, options: [])
+    let sleepQuery = HKSampleQuery(sampleType: sleepType, predicate: sleepPredicate,
+                                   limit: HKObjectQueryNoLimit, sortDescriptors: nil) { [weak self] _, samples, _ in
+      guard let self = self else { return }
+      // asleep 계열: asleepUnspecified(1), asleepCore(3), asleepDeep(4), asleepREM(5)
+      let asleepValues: Set<Int> = [1, 3, 4, 5]
+      let asleep = ((samples as? [HKCategorySample]) ?? []).filter { asleepValues.contains($0.value) }
+      put("sleep", asleep.map { s -> [String: Any] in
+        ["start": self.ms(s.startDate), "end": self.ms(s.endDate), "watch": self.isWatch(s)]
+      })
+
+      let group = DispatchGroup()
+      let bpm = HKUnit.count().unitDivided(by: .minute())
+
+      // asleep 구간 합집합으로 조회 범위를 좁힌다
+      let spans = self.mergedSpans(asleep.map { ($0.startDate, $0.endDate) })
+      if !spans.isEmpty {
+        let inSleep = NSCompoundPredicate(orPredicateWithSubpredicates:
+          spans.map { HKQuery.predicateForSamples(withStart: $0.0, end: $0.1, options: []) })
+        let sleepVars: [(String, HKQuantityTypeIdentifier, HKUnit, Double)] = [
+          ("heartRate", .heartRate, bpm, 1),
+          ("sdnn", .heartRateVariabilitySDNN, HKUnit.secondUnit(with: .milli), 1),
+          ("respiratoryRate", .respiratoryRate, bpm, 1),
+          ("spo2", .oxygenSaturation, .percent(), 100), // 0–1 → %
+        ]
+        for (key, id, unit, scale) in sleepVars {
+          group.enter()
+          self.queryQuantity(id, unit: unit, predicate: inSleep) { values in
+            put(key, values.map { ["t": $0.t, "v": $0.v * scale, "watch": $0.watch] })
+            group.leave()
+          }
+        }
+      }
+
+      let range = HKQuery.predicateForSamples(withStart: since, end: now, options: [])
+      if #available(iOS 16.0, *) {
+        group.enter()
+        self.queryQuantity(.appleSleepingWristTemperature, unit: .degreeCelsius(), predicate: range) { values in
+          put("wristTemp", values.map { ["t": $0.t, "v": $0.v, "watch": $0.watch] })
+          group.leave()
+        }
+      }
+      group.enter()
+      self.queryQuantity(.restingHeartRate, unit: bpm, predicate: range) { values in
+        put("restingHeartRate", values.map { ["t": $0.t, "v": $0.v, "watch": $0.watch] })
+        group.leave()
+      }
+      group.enter()
+      let vo2Range = HKQuery.predicateForSamples(withStart: now.addingTimeInterval(-90 * 86400), end: now, options: [])
+      self.queryQuantity(.vo2Max, unit: HKUnit(from: "ml/kg*min"), predicate: vo2Range) { values in
+        put("vo2max", values.map { ["t": $0.t, "v": $0.v, "watch": $0.watch] })
+        group.leave()
+      }
+      // BMI·키·체중은 기간 제한 없이 최신값 1개
+      let latest: [(String, HKQuantityTypeIdentifier, HKUnit)] = [
+        ("bmi", .bodyMassIndex, .count()),
+        ("heightM", .height, .meter()),
+        ("bodyMassKg", .bodyMass, .gramUnit(with: .kilo)),
+      ]
+      for (key, id, unit) in latest {
+        group.enter()
+        self.queryQuantity(id, unit: unit, predicate: nil, limit: 1) { values in
+          if let v = values.first { put(key, ["t": v.t, "v": v.v]) }
+          group.leave()
+        }
+      }
+
+      group.notify(queue: .main) {
+        lock.lock(); let result = payload; lock.unlock()
+        completion(result)
+      }
+    }
+    healthStore.execute(sleepQuery)
+  }
+
+  private func queryQuantity(
+    _ identifier: HKQuantityTypeIdentifier,
+    unit: HKUnit,
+    predicate: NSPredicate?,
+    limit: Int = HKObjectQueryNoLimit,
+    completion: @escaping ([(t: Int, v: Double, watch: Bool)]) -> Void
+  ) {
+    guard let type = HKQuantityType.quantityType(forIdentifier: identifier) else {
+      completion([])
+      return
+    }
+    let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
+    let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: limit, sortDescriptors: [sort]) { [weak self] _, samples, _ in
+      guard let self = self else { completion([]); return }
+      let typed = (samples as? [HKQuantitySample]) ?? []
+      completion(typed.map { (t: self.ms($0.startDate), v: $0.quantity.doubleValue(for: unit), watch: self.isWatch($0)) })
+    }
+    healthStore.execute(query)
+  }
+
+  private func mergedSpans(_ spans: [(Date, Date)]) -> [(Date, Date)] {
+    let sorted = spans.sorted { $0.0 < $1.0 }
+    var out: [(Date, Date)] = []
+    for s in sorted {
+      if let last = out.last, s.0 <= last.1 {
+        out[out.count - 1].1 = max(last.1, s.1)
+      } else {
+        out.append(s)
+      }
+    }
+    return out
+  }
+
+  private func isWatch(_ sample: HKSample) -> Bool {
+    sample.sourceRevision.productType?.hasPrefix("Watch") ?? false
+  }
+
+  private func ms(_ date: Date) -> Int {
+    Int(date.timeIntervalSince1970 * 1000)
+  }
+
   // ─── ECG (existing, unchanged) ───────────────────────────────────
 
   @available(iOS 14.0, *)
@@ -200,8 +403,7 @@ import HealthKit
       return
     }
 
-    let ecgType = HKObjectType.electrocardiogramType()
-    healthStore.requestAuthorization(toShare: nil, read: [ecgType]) { [weak self] success, error in
+    authorizeHealthKit { [weak self] success, error in
       guard let self = self else { return }
       guard success else {
         DispatchQueue.main.async {
@@ -266,8 +468,8 @@ import HealthKit
         case .done:
           let prediction: String
           switch ecg.classification {
-          case .sinusRhythm: prediction = "정상"
-          default:           prediction = "이상 소견 의심"
+          case .sinusRhythm: prediction = "normal"
+          default:           prediction = "abnormal"
           }
           var next = accumulated
           next.append([

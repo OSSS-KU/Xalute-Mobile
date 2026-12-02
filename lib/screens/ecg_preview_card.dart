@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'ecg_data_service.dart';
+import '../l10n/l10n.dart';
 
 /// 리포트 최상단에 표시되는 "오늘의 ECG" 미리보기 카드.
 /// ECG 상세(detail)에 나오는 lead I 파형 + 의심 질환(ECG Founder)을 압축해서 보여준다.
@@ -102,7 +103,7 @@ class _TodayEcgCardState extends State<TodayEcgCard> {
   Widget _miniChart() {
     if (_spots.isEmpty) {
       return Center(
-        child: Text('No waveform data',
+        child: Text(context.l10n.noWaveformData,
             style: TextStyle(fontSize: 12, color: Colors.grey.shade400)),
       );
     }
@@ -163,10 +164,10 @@ class _TodayEcgCardState extends State<TodayEcgCard> {
     final cached = Provider.of<EcgDataService>(context, listen: false)
         .diagnosisResultFor(widget.entry);
     final hasDiag = _diagnoses.isNotEmpty;
-    final abnormal = hasDiag || cached == '이상 소견 의심';
+    final abnormal = hasDiag || cached == EcgResult.abnormal;
     final diagText = hasDiag
         ? _diagnoses.join(', ')
-        : (abnormal ? 'Abnormal finding suspected' : 'None detected');
+        : (abnormal ? context.l10n.abnormalFindingSuspected : context.l10n.noneDetected);
     final accent = abnormal ? const Color(0xFFFF3B30) : const Color(0xFF34C759);
 
     return GestureDetector(
@@ -200,9 +201,9 @@ class _TodayEcgCardState extends State<TodayEcgCard> {
                       color: Color(0xFFFB755B), size: 20),
                 ),
                 const SizedBox(width: 10),
-                const Text(
-                  "Today's ECG",
-                  style: TextStyle(
+                Text(
+                  context.l10n.todaysEcg,
+                  style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: Colors.black87),
@@ -229,12 +230,12 @@ class _TodayEcgCardState extends State<TodayEcgCard> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Findings',
-                    style: TextStyle(
+                Text(context.l10n.findings,
+                    style: const TextStyle(
                         fontSize: 13, fontWeight: FontWeight.w600)),
                 const Spacer(),
                 if (_loading)
-                  Text('Analysing…',
+                  Text(context.l10n.analysing,
                       style:
                           TextStyle(fontSize: 13, color: Colors.grey.shade500))
                 else

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/app_localizations.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -16,6 +17,7 @@ import 'screens/ecg_detail_page.dart';
 import 'screens/vital_signs_service.dart';
 import 'screens/samsung_health_service.dart';
 import 'screens/daily_report_store.dart';
+import 'hcs/hcs_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -46,6 +48,11 @@ void main() async {
   vitalSignsService.dailyStore = dailyReportStore;
   samsungHealthService.dailyStore = dailyReportStore;
 
+  final hcsService = HcsService()
+    ..dailyStore = dailyReportStore
+    ..profileBirthDate = () => ecgService.birthDate;
+  await hcsService.loadDemoSetting();
+
   runApp(
     MultiProvider(
       providers: [
@@ -53,6 +60,7 @@ void main() async {
         ChangeNotifierProvider.value(value: vitalSignsService),
         ChangeNotifierProvider.value(value: samsungHealthService),
         ChangeNotifierProvider.value(value: dailyReportStore),
+        ChangeNotifierProvider.value(value: hcsService),
       ],
       child: const HealthApp(),
     ),
@@ -71,6 +79,7 @@ void main() async {
     } else {
       debugPrint("🍎 iOS 환경 - HealthKit 바이탈 사인 초기화");
       setupIosVitalSigns();
+      hcsService.refresh();
 
       final context = navigatorKey.currentContext!;
       final ecgService = Provider.of<EcgDataService>(context, listen: false);
@@ -224,9 +233,9 @@ Future<void> saveReceivedEcg(
   debugPrint("✅ 분석 결과 JSON 저장 완료: ${jsonFile.path}");
 
   final dateTime = DateTime.fromMillisecondsSinceEpoch(timestamp).toLocal();
-  final mappedResult = resultKey == 'normal' ? '정상'
-      : resultKey == 'abnormal' ? '이상 소견 의심'
-      : '분석 중';
+  final mappedResult = resultKey == 'normal' ? EcgResult.normal
+      : resultKey == 'abnormal' ? EcgResult.abnormal
+      : EcgResult.analyzing;
 
   final context = navigatorKey.currentContext!;
   final ecgService = Provider.of<EcgDataService>(context, listen: false);
@@ -234,7 +243,7 @@ Future<void> saveReceivedEcg(
   ecgService.addEntry(EcgEntry(
     dateTime: dateTime,
     result: mappedResult,
-    color: mappedResult == '정상' ? Colors.green : const Color(0xFFFB755B),
+    color: mappedResult == EcgResult.normal ? Colors.green : const Color(0xFFFB755B),
     content: content,
     txtPath: file.path,
     jsonPath: jsonFile.path,
@@ -282,9 +291,9 @@ Future<void> preloadSavedEcgFiles(EcgDataService service) async {
 
       final resultCode = parts[2];
       debugPrint("⚠️ resultCode: $resultCode");
-      final result = resultCode == 'normal' ? '정상'
-          : resultCode == 'abnormal' ? '이상 소견 의심'
-          : '분석 중';
+      final result = resultCode == 'normal' ? EcgResult.normal
+          : resultCode == 'abnormal' ? EcgResult.abnormal
+          : EcgResult.analyzing;
       final color = resultCode == 'normal' ? Colors.green
           : resultCode == 'abnormal' ? const Color(0xFFFB755B)
           : Colors.grey;
@@ -355,15 +364,19 @@ class HealthApp extends StatelessWidget {
         return null;
       },
       debugShowCheckedModeBanner: false,
+      // DateFormat 등 intl 포맷이 현재 앱 언어를 따르도록 기본 로케일을 맞춘다
+      builder: (context, child) {
+        Intl.defaultLocale = Localizations.localeOf(context).toLanguageTag();
+        return child!;
+      },
+      // 앱 언어는 시스템(iOS 설정 > Xalute > 언어) 로케일을 따름
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [
-        Locale('en', 'US'),
-        Locale('ko', 'KR'),
-      ],
+      supportedLocales: AppLocalizations.supportedLocales,
     );
   }
 }

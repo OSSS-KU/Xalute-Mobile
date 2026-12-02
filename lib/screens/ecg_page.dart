@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -6,6 +7,7 @@ import 'ecg_data_service.dart';
 import 'daily_report_store.dart';
 import 'ecg_preview_card.dart';
 import '../main.dart';
+import '../l10n/l10n.dart';
 
 class EcgPage extends StatefulWidget {
   const EcgPage({super.key});
@@ -79,7 +81,7 @@ class _EcgPageState extends State<EcgPage> {
                           builder: (_) => const CalendarRecordsPage()),
                     ),
                     icon: const Icon(Icons.calendar_month),
-                    label: const Text('View calendar & records'),
+                    label: Text(context.l10n.viewCalendarAndRecords),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFFFB755B),
                       side: const BorderSide(color: Color(0xFFFB755B)),
@@ -137,7 +139,7 @@ class _CalendarRecordsViewState extends State<CalendarRecordsView> {
         entry.dateTime.month == focusedDay.month)
         .toList();
     final abnormalMonthTotal = monthResults
-        .where((e) => e.result == '이상 소견 의심')
+        .where((e) => e.result == EcgResult.abnormal)
         .length;
 
     return Column(
@@ -149,7 +151,7 @@ class _CalendarRecordsViewState extends State<CalendarRecordsView> {
                     child: Row(
                       children: [
                         Text(
-                          DateFormat('MMMM yyyy').format(
+                          DateFormat.yMMMM().format(
                               DateTime(focusedDay.year, focusedDay.month)),
                           style: const TextStyle(
                               fontSize: 20, fontWeight: FontWeight.bold),
@@ -171,7 +173,7 @@ class _CalendarRecordsViewState extends State<CalendarRecordsView> {
                         const Spacer(),
                         IconButton(
                           icon: const Icon(Icons.refresh),
-                          tooltip: 'Refresh',
+                          tooltip: context.l10n.refresh,
                           onPressed: _refreshCalendarData,
                         ),
                       ],
@@ -197,7 +199,7 @@ class _CalendarRecordsViewState extends State<CalendarRecordsView> {
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
                           Column(children: [
-                            Text("Total measurements",
+                            Text(context.l10n.totalMeasurements,
                                 style: TextStyle(
                                     fontSize: 13, color: Colors.grey.shade500)),
                             const SizedBox(height: 4),
@@ -206,7 +208,7 @@ class _CalendarRecordsViewState extends State<CalendarRecordsView> {
                                     fontSize: 20, fontWeight: FontWeight.w700))
                           ]),
                           Column(children: [
-                            Text("Abnormal findings",
+                            Text(context.l10n.abnormalFindings,
                                 style: TextStyle(
                                     fontSize: 13, color: Colors.grey.shade500)),
                             const SizedBox(height: 4),
@@ -260,7 +262,7 @@ class _CalendarRecordsViewState extends State<CalendarRecordsView> {
                         final statuses = ecgService.statusMap[normalized];
                         if (statuses == null) return null;
                         final abnormalCount = statuses
-                            .where((e) => e == '이상 소견 의심')
+                            .where((e) => e == EcgResult.abnormal)
                             .length;
                         final totalCount = statuses.length;
                         return Column(
@@ -292,7 +294,7 @@ class _CalendarRecordsViewState extends State<CalendarRecordsView> {
                         final statuses = ecgService.statusMap[normalized];
                         final hasData = statuses != null;
                         final abnormalCount = hasData
-                            ? statuses.where((e) => e == '이상 소견 의심').length
+                            ? statuses.where((e) => e == EcgResult.abnormal).length
                             : 0;
                         final totalCount = hasData ? statuses.length : 0;
 
@@ -330,17 +332,17 @@ class _CalendarRecordsViewState extends State<CalendarRecordsView> {
                   ),
 
                   const SizedBox(height: 8),
-                  const Center(
+                  Center(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.circle, color: Color(0xFFFB755B), size: 8),
-                        SizedBox(width: 4),
-                        Text("Abnormal", style: TextStyle(fontSize: 12)),
-                        SizedBox(width: 16),
-                        Icon(Icons.circle, color: Colors.grey, size: 8),
-                        SizedBox(width: 4),
-                        Text("Total measurements", style: TextStyle(fontSize: 12)),
+                        const Icon(Icons.circle, color: Color(0xFFFB755B), size: 8),
+                        const SizedBox(width: 4),
+                        Text(context.l10n.ecgAbnormal, style: const TextStyle(fontSize: 12)),
+                        const SizedBox(width: 16),
+                        const Icon(Icons.circle, color: Colors.grey, size: 8),
+                        const SizedBox(width: 4),
+                        Text(context.l10n.totalMeasurements, style: const TextStyle(fontSize: 12)),
                       ],
                     ),
                   ),
@@ -357,10 +359,10 @@ class _CalendarRecordsViewState extends State<CalendarRecordsView> {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Column(
                       children: selectedResults.map((entry) {
-                        final formatted = DateFormat('MMM d, HH:mm').format(
+                        final formatted = DateFormat.MMMd().add_Hm().format(
                             entry.dateTime);
                         final diagnosis = ecgService.diagnosisResultFor(entry);
-                        final isAbnormal = diagnosis == '이상 소견 의심';
+                        final isAbnormal = diagnosis == EcgResult.abnormal;
                         return InkWell(
                           onTap: () {
                             Navigator.pushNamed(
@@ -381,7 +383,7 @@ class _CalendarRecordsViewState extends State<CalendarRecordsView> {
                                 Row(
                                   children: [
                                     Text(
-                                      isAbnormal ? 'Abnormal' : 'Normal',
+                                      isAbnormal ? context.l10n.ecgAbnormal : context.l10n.ecgNormal,
                                       style: TextStyle(
                                         fontSize: 14,
                                         color: isAbnormal
@@ -417,8 +419,8 @@ class CalendarRecordsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: const Text('Records Calendar',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+        title: Text(context.l10n.recordsCalendar,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black87,
         elevation: 0,
@@ -440,28 +442,12 @@ class _EcgAnalysisHelpEntry {
   const _EcgAnalysisHelpEntry(this.title, this.description);
 }
 
-const _ecgAnalysisHelpEntries = [
-  _EcgAnalysisHelpEntry(
-    'How it works',
-    'Your single-lead watch recording is analysed by AI to screen for '
-        'irregular heart rhythms such as atrial fibrillation.',
-  ),
-  _EcgAnalysisHelpEntry(
-    'What AI looks for',
-    'The model flags patterns associated with AMI, IMI and LMI — types of '
-        'myocardial infarction — when probability exceeds 70 %.',
-  ),
-  _EcgAnalysisHelpEntry(
-    'Viewing results',
-    'Tap any record below to open the full waveform, lead selector, and '
-        'detailed findings from the analysis.',
-  ),
-  _EcgAnalysisHelpEntry(
-    'Disclaimer',
-    'This is a screening tool only. It does not replace a clinical ECG or '
-        'medical diagnosis. Consult a doctor if you have concerns.',
-  ),
-];
+List<_EcgAnalysisHelpEntry> _ecgAnalysisHelpEntries(BuildContext context) => [
+      _EcgAnalysisHelpEntry(context.l10n.ecgAnalysisHelpHowTitle, context.l10n.ecgAnalysisHelpHow),
+      _EcgAnalysisHelpEntry(context.l10n.ecgAnalysisHelpAiTitle, context.l10n.ecgAnalysisHelpAi),
+      _EcgAnalysisHelpEntry(context.l10n.ecgAnalysisHelpViewTitle, context.l10n.ecgAnalysisHelpView),
+      _EcgAnalysisHelpEntry(context.l10n.ecgAnalysisHelpDisclaimerTitle, context.l10n.ecgAnalysisHelpDisclaimer),
+    ];
 
 class EcgResearchPage extends StatelessWidget {
   const EcgResearchPage({super.key});
@@ -482,8 +468,8 @@ class EcgResearchPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: const Text('ECG Analysis',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+        title: Text(context.l10n.ecgAnalysis,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black87,
         elevation: 0,
@@ -491,7 +477,7 @@ class EcgResearchPage extends StatelessWidget {
         actions: [
           IconButton(
             icon: Icon(Icons.help_outline, size: 20, color: Colors.grey.shade500),
-            tooltip: 'About ECG Analysis',
+            tooltip: context.l10n.ecgAnalysisHelpTooltip,
             onPressed: () => _showEcgAnalysisInfo(context),
           ),
         ],
@@ -507,12 +493,12 @@ class EcgResearchPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: latest != null
                   ? TodayEcgCard(entry: latest)
-                  : _emptyLeadCard(),
+                  : _emptyLeadCard(context),
             ),
             const SizedBox(height: 14),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text('Past records',
+              child: Text(context.l10n.pastRecords,
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -554,13 +540,13 @@ class EcgResearchPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.biotech, color: accent, size: 20),
-                  SizedBox(width: 8),
+                  const Icon(Icons.biotech, color: accent, size: 20),
+                  const SizedBox(width: 8),
                   Text(
-                    'ECG Analysis',
-                    style: TextStyle(
+                    context.l10n.ecgAnalysis,
+                    style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                         color: Colors.black87),
@@ -568,7 +554,7 @@ class EcgResearchPage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              for (final e in _ecgAnalysisHelpEntries) ...[
+              for (final e in _ecgAnalysisHelpEntries(context)) ...[
                 Text(
                   e.title,
                   style: const TextStyle(
@@ -591,7 +577,7 @@ class EcgResearchPage extends StatelessWidget {
     );
   }
 
-  Widget _emptyLeadCard() {
+  Widget _emptyLeadCard(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -611,10 +597,10 @@ class EcgResearchPage extends StatelessWidget {
           Icon(Icons.monitor_heart_outlined,
               size: 40, color: Colors.grey.shade300),
           const SizedBox(height: 10),
-          Text('No ECG recorded yet',
+          Text(context.l10n.ecgEmptyTitle,
               style: TextStyle(fontSize: 14, color: Colors.grey.shade500)),
           const SizedBox(height: 4),
-          Text('Measure an ECG to enable deep research',
+          Text(Platform.isIOS ? context.l10n.ecgEmptyBodyIos : context.l10n.ecgEmptyBody,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: Colors.grey.shade400)),
         ],
@@ -655,7 +641,8 @@ _MonthStat _monthStat(
     if (int.tryParse(parts[0]) != year || int.tryParse(parts[1]) != month) {
       return;
     }
-    add('health', r.wellShort);
+    add('hcsA', r.hcsA);
+    add('hcsB', r.hcsBIndex);
     add('energy', r.energy);
     add('sleep', r.sleep);
     final d = r.details;
@@ -674,7 +661,7 @@ _MonthStat _monthStat(
       .where((e) => e.dateTime.year == year && e.dateTime.month == month);
   final measures = monthEntries.length;
   final abnormal =
-      monthEntries.where((e) => e.result == '이상 소견 의심').length;
+      monthEntries.where((e) => e.result == EcgResult.abnormal).length;
 
   final avg = <String, double?>{};
   acc.forEach((k, xs) =>
@@ -701,12 +688,12 @@ class _MonthlyReport extends StatelessWidget {
   });
 
   static String _score(double v) => '${v.round()}';
-  static String _mins(double v) {
-    final m = v.round();
-    final h = m ~/ 60;
-    final mm = m % 60;
-    return h > 0 ? '${h}h ${mm}m' : '${mm}m';
-  }
+  static String Function(double) _mins(AppLocalizations l10n) => (double v) {
+        final m = v.round();
+        final h = m ~/ 60;
+        final mm = m % 60;
+        return h > 0 ? l10n.hoursMinutesShort(h, mm) : l10n.minutesShort(mm);
+      };
 
   static String _bpm(double v) => '${v.round()} bpm';
   static String _pct(double v) => '${v.round()}%';
@@ -715,6 +702,8 @@ class _MonthlyReport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final mins = _mins(l10n);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -729,7 +718,7 @@ class _MonthlyReport extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        DateFormat('MMMM yyyy').format(month),
+                        DateFormat.yMMMM().format(month),
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 24,
@@ -749,9 +738,9 @@ class _MonthlyReport extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const Text(
-                    'Monthly Report',
-                    style: TextStyle(
+                  Text(
+                    l10n.monthlyReport,
+                    style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 24,
                       height: 32 / 24,
@@ -760,7 +749,7 @@ class _MonthlyReport extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Monthly average · vs last month',
+                    l10n.monthlyReportSubtitle,
                     style: TextStyle(fontSize: 13, color: Colors.grey.shade500),
                   ),
                 ],
@@ -768,30 +757,31 @@ class _MonthlyReport extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(Icons.help_outline, color: Colors.grey),
-              tooltip: 'About ECG measurement',
+              tooltip: l10n.ecgMeasurementHelpTooltip,
               onPressed: onInfo,
             ),
           ],
         ),
         const SizedBox(height: 16),
 
-        _section(Icons.insights, const Color(0xFF34C759), 'Scores', [
-          _bar('Health', 'health', const Color(0xFF34C759), _score, 100, 1),
+        _section(l10n, Icons.insights, const Color(0xFF34C759), l10n.scores, [
+          _bar('HCS-A', 'hcsA', const Color(0xFFFB755B), _score, 100, 1),
+          _bar(l10n.hcsBIndexMonthly, 'hcsB', const Color(0xFF5E5CE6), _score, 100, 1),
         ]),
-        _section(Icons.bedtime, const Color(0xFF7B61FF), 'Sleep', [
-          _bar('Total sleep', 'totalSleep', const Color(0xFF5E9BF0), _mins, 600, 1),
-          _bar('Deep sleep', 'deep', const Color(0xFF3478F6), _mins, 180, 1),
-          _bar('REM sleep', 'rem', const Color(0xFF7B61FF), _mins, 180, 1),
-          _bar('Sleep HR', 'sleepHR', const Color(0xFFFB755B), _bpm, 100, -1),
+        _section(l10n, Icons.bedtime, const Color(0xFF7B61FF), l10n.sleep, [
+          _bar(l10n.totalSleep, 'totalSleep', const Color(0xFF5E9BF0), mins, 600, 1),
+          _bar(l10n.deepSleep, 'deep', const Color(0xFF3478F6), mins, 180, 1),
+          _bar(l10n.remSleep, 'rem', const Color(0xFF7B61FF), mins, 180, 1),
+          _bar(l10n.sleepHr, 'sleepHR', const Color(0xFFFB755B), _bpm, 100, -1),
         ]),
-        _section(Icons.favorite, const Color(0xFFFB755B), 'Vitals', [
+        _section(l10n, Icons.favorite, const Color(0xFFFB755B), l10n.vitals, [
           _bar('SpO2', 'spo2', const Color(0xFF4E9AF1), _pct, 100, 1),
-          _bar('Heart Rate', 'hr', const Color(0xFFFB755B), _bpm, 120, 0),
-          _bar('Temperature', 'temp', const Color(0xFFFF9500), _temp, 40, 0),
+          _bar(l10n.heartRate, 'hr', const Color(0xFFFB755B), _bpm, 120, 0),
+          _bar(l10n.skinTemperature, 'temp', const Color(0xFFFF9500), _temp, 40, 0),
         ]),
-        _section(Icons.monitor_heart, const Color(0xFF4E9AF1), 'Activity', [
+        _section(l10n, Icons.monitor_heart, const Color(0xFF4E9AF1), l10n.activity, [
           _CompareBar(
-            label: 'ECG measurements',
+            label: l10n.ecgMeasurements,
             color: const Color(0xFF4E9AF1),
             current: current.measures.toDouble(),
             previous: previous.measures.toDouble(),
@@ -800,7 +790,7 @@ class _MonthlyReport extends StatelessWidget {
             better: 0,
           ),
           _CompareBar(
-            label: 'Abnormal findings',
+            label: l10n.abnormalFindings,
             color: const Color(0xFFFF3B30),
             current: current.abnormal.toDouble(),
             previous: previous.abnormal.toDouble(),
@@ -826,7 +816,7 @@ class _MonthlyReport extends StatelessWidget {
     );
   }
 
-  Widget _section(
+  Widget _section(AppLocalizations l10n,
       IconData icon, Color color, String title, List<_CompareBar> bars) {
     // 이번 달·지난 달 모두 데이터가 없는 지표는 숨긴다.
     final visible =
@@ -843,7 +833,7 @@ class _MonthlyReport extends StatelessWidget {
         icon: icon,
         iconColor: color,
         title: title,
-        subtitle: 'This month vs last month',
+        subtitle: l10n.thisMonthVsLastMonth,
         children: children,
       ),
     );
@@ -950,7 +940,7 @@ class _CompareBar extends StatelessWidget {
 
     Widget delta;
     if (cur == null || prev == null) {
-      delta = Text('No data last month',
+      delta = Text(context.l10n.noDataLastMonth,
           style: TextStyle(fontSize: 11, color: Colors.grey.shade400));
     } else {
       final d = cur - prev;
@@ -1007,14 +997,14 @@ class _CompareBar extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         _MiniBar(
-            tag: 'This month',
+            tag: context.l10n.thisMonth,
             value: cur,
             maxScale: maxScale,
             color: color,
             fmt: fmt),
         const SizedBox(height: 6),
         _MiniBar(
-            tag: 'Last month',
+            tag: context.l10n.lastMonth,
             value: prev,
             maxScale: maxScale,
             color: Colors.grey.shade400,
@@ -1100,28 +1090,17 @@ class _EcgHelpEntry {
   const _EcgHelpEntry(this.title, this.description);
 }
 
-const _ecgHelpEntries = [
-  _EcgHelpEntry(
-    'What it does',
-    'Measuring an ECG on your watch records your heart\'s electrical activity '
-        'to screen for irregular rhythms such as atrial fibrillation.',
-  ),
-  _EcgHelpEntry(
-    'Vital signs captured',
-    'Each measurement also collects your SpO2, heart rate and skin '
-        'temperature at the same time.',
-  ),
-  _EcgHelpEntry(
-    'Feeds your daily report',
-    'These readings automatically update your Health Score, Health Risk and '
-        'the rest of your daily report.',
-  ),
-  _EcgHelpEntry(
-    'Saved here',
-    'Every measurement is stored on this calendar, so you can track your '
-        'heart health over time.',
-  ),
-];
+List<_EcgHelpEntry> _ecgHelpEntries(BuildContext context) => [
+      // iOS는 Apple Watch ECG 앱으로 측정한 기록을 HealthKit에서 가져오고,
+      // 바이탈도 ECG와 별개로 건강 앱에서 읽는다.
+      _EcgHelpEntry(context.l10n.ecgHelpWhatTitle,
+          Platform.isIOS ? context.l10n.ecgHelpWhatIos : context.l10n.ecgHelpWhat),
+      _EcgHelpEntry(
+          Platform.isIOS ? context.l10n.ecgHelpVitalsTitleIos : context.l10n.ecgHelpVitalsTitle,
+          Platform.isIOS ? context.l10n.ecgHelpVitalsIos : context.l10n.ecgHelpVitals),
+      _EcgHelpEntry(context.l10n.ecgHelpReportTitle, context.l10n.ecgHelpReport),
+      _EcgHelpEntry(context.l10n.ecgHelpSavedHereTitle, context.l10n.ecgHelpSavedHere),
+    ];
 
 void _showEcgInfo(BuildContext context) {
   const accent = Color(0xFFFB755B);
@@ -1152,13 +1131,13 @@ void _showEcgInfo(BuildContext context) {
               ),
               const SizedBox(height: 16),
               Row(
-                children: const [
-                  Icon(Icons.monitor_heart, color: accent, size: 20),
-                  SizedBox(width: 8),
+                children: [
+                  const Icon(Icons.monitor_heart, color: accent, size: 20),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Measuring ECG',
-                      style: TextStyle(
+                      context.l10n.ecgHelpTitle,
+                      style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: Colors.black87),
@@ -1172,7 +1151,7 @@ void _showEcgInfo(BuildContext context) {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (final e in _ecgHelpEntries) ...[
+                      for (final e in _ecgHelpEntries(context)) ...[
                         Text(
                           e.title,
                           style: const TextStyle(
@@ -1214,6 +1193,26 @@ class _DailyScoreSummary extends StatelessWidget {
     if (s >= 60) return const Color(0xFF30B0C7);
     if (s >= 40) return const Color(0xFFFF9500);
     return const Color(0xFFFF3B30);
+  }
+
+  String _hcsBLevelText(BuildContext context, String? level) {
+    final l10n = context.l10n;
+    switch (level) {
+      case 'normal':  return l10n.hcsBNormal;
+      case 'caution': return l10n.hcsBCaution;
+      case 'alert':   return l10n.hcsBAlert;
+      case null:      return '--';
+    }
+    return '--';
+  }
+
+  Color _hcsBLevelColor(String? level) {
+    switch (level) {
+      case 'normal':  return const Color(0xFF34C759);
+      case 'caution': return const Color(0xFFFF9500);
+      case 'alert':   return const Color(0xFFFF3B30);
+    }
+    return Colors.grey;
   }
 
   Widget _metric(String label, String value, Color color, {String? sub, bool dim = false}) {
@@ -1263,7 +1262,7 @@ class _DailyScoreSummary extends StatelessWidget {
             Icon(Icons.bar_chart, size: 18, color: Colors.grey.shade400),
             const SizedBox(width: 8),
             Text(
-              'No score record for this day',
+              context.l10n.noScoreRecordForDay,
               style: TextStyle(fontSize: 13, color: Colors.grey.shade500),
             ),
           ],
@@ -1283,7 +1282,7 @@ class _DailyScoreSummary extends StatelessWidget {
               const Icon(Icons.bar_chart, size: 18, color: Color(0xFFFB755B)),
               const SizedBox(width: 8),
               Text(
-                '${DateFormat('MMM d').format(day)} · Score summary',
+                context.l10n.scoreSummaryForDay(DateFormat.MMMd().format(day)),
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               ),
             ],
@@ -1293,7 +1292,7 @@ class _DailyScoreSummary extends StatelessWidget {
             builder: (context) {
               // 에너지/수면 점수가 아직 없으면 적당한 값으로 채워서 보여준다(임시).
               // 날짜 기반 결정적 변동을 줘서 매번 같은 값이 나오도록 한다.
-              final baseScore = r.wellShort ?? 75;
+              final baseScore = r.hcsBIndex ?? 75;
               final seed = day.day + day.month * 31;
               final energy = r.energy ?? (baseScore + ((seed % 11) - 5)).clamp(0, 100).toDouble();
               final sleep = r.sleep ?? (baseScore + ((seed % 9) - 3)).clamp(0, 100).round();
@@ -1301,22 +1300,31 @@ class _DailyScoreSummary extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _metric(
-                      'Health',
-                      r.wellShort == null ? '--' : '${r.wellShort!.round()}',
-                      _scoreColor(r.wellShort),
-                      dim: r.wellShort == null,
+                      'HCS-A',
+                      r.hcsA == null ? '--' : '${r.hcsA!.round()}',
+                      _scoreColor(r.hcsA),
+                      sub: '/ 100',
+                      dim: r.hcsA == null,
                     ),
                   ),
                   Expanded(
                     child: _metric(
-                      'Energy',
+                      'HCS-B',
+                      _hcsBLevelText(context, r.hcsBLevel),
+                      _hcsBLevelColor(r.hcsBLevel),
+                      dim: r.hcsBLevel == null,
+                    ),
+                  ),
+                  Expanded(
+                    child: _metric(
+                      context.l10n.energy,
                       '${energy.round()}',
                       _scoreColor(energy),
                     ),
                   ),
                   Expanded(
                     child: _metric(
-                      'Sleep',
+                      context.l10n.sleep,
                       '$sleep',
                       _scoreColor(sleep),
                     ),

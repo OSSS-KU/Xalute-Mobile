@@ -12,6 +12,7 @@ import 'ecg_data_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
 import 'main_tab_page.dart';
+import '../l10n/l10n.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -96,7 +97,7 @@ class _LoginPageState extends State<LoginPage> {
       debugPrint("Google login error: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Google 로그인 중 오류가 발생했습니다: $e")),
+          SnackBar(content: Text(context.l10n.googleLoginFailed('$e'))),
         );
       }
     } finally {
@@ -147,7 +148,7 @@ class _LoginPageState extends State<LoginPage> {
       debugPrint("Apple login error: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Apple 로그인 중 오류가 발생했습니다: $e")),
+          SnackBar(content: Text(context.l10n.appleLoginFailed('$e'))),
         );
       }
     } finally {
@@ -228,7 +229,7 @@ class _LoginPageState extends State<LoginPage> {
                       height: 24,
                       width: 24,
                     ),
-                    label: 'Google로 로그인',
+                    label: context.l10n.signInWithGoogle,
                   ),
 
                   // Apple 로그인 버튼 (iOS 전용, Google 버튼과 동일 디자인)
@@ -241,7 +242,7 @@ class _LoginPageState extends State<LoginPage> {
                         '',
                         style: TextStyle(fontSize: 22, color: Colors.black87),
                       ),
-                      label: 'Apple로 로그인',
+                      label: context.l10n.signInWithApple,
                     ),
                   ],
 

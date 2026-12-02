@@ -13,6 +13,7 @@ import com.google.android.gms.wearable.Wearable
 import com.samsung.android.sdk.health.data.HealthDataService
 import com.samsung.android.sdk.health.data.HealthDataStore
 import com.samsung.android.sdk.health.data.data.HealthDataPoint
+import com.samsung.android.sdk.health.data.device.DeviceGroup
 import com.samsung.android.sdk.health.data.permission.AccessType
 import com.samsung.android.sdk.health.data.permission.Permission
 import com.samsung.android.sdk.health.data.request.DataType
@@ -26,6 +27,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -45,6 +47,7 @@ class MainActivity : FlutterActivity(), DataClient.OnDataChangedListener {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var healthStore: HealthDataStore? = null
+    private var healthInit: Job? = null
     private var watchChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -62,6 +65,10 @@ class MainActivity : FlutterActivity(), DataClient.OnDataChangedListener {
                         val birthDate = call.argument<String>("birthDate") ?: ""
                         val token = call.argument<String>("token") ?: ""
                         launchWatchApp(name, birthDate, token, result)
+                    }
+                    "fetchHcsInputs" -> {
+                        val days = call.argument<Int>("days") ?: 60
+                        fetchHcsInputs(days, result)
                     }
                     else -> result.notImplemented()
                 }
@@ -91,7 +98,7 @@ class MainActivity : FlutterActivity(), DataClient.OnDataChangedListener {
     // ── Samsung Health 초기화 ─────────────────────────────────────────
 
     private fun initSamsungHealth() {
-        scope.launch {
+        healthInit = scope.launch {
             try {
                 val store = HealthDataService.getStore(applicationContext)
                 healthStore = store
@@ -109,6 +116,10 @@ class MainActivity : FlutterActivity(), DataClient.OnDataChangedListener {
             Permission.of(DataTypes.SKIN_TEMPERATURE, AccessType.READ),
             Permission.of(DataTypes.SLEEP, AccessType.READ),
             Permission.of(DataTypes.ENERGY_SCORE, AccessType.READ),
+            // HCS 입력 (VO2 max, BMI, 성별·생년월일)
+            Permission.of(DataTypes.EXERCISE, AccessType.READ),
+            Permission.of(DataTypes.BODY_COMPOSITION, AccessType.READ),
+            Permission.of(DataTypes.USER_PROFILE, AccessType.READ),
         )
         try {
             store.requestPermissions(permissions, this@MainActivity)
@@ -348,6 +359,237 @@ class MainActivity : FlutterActivity(), DataClient.OnDataChangedListener {
                 result.error("READ_ERROR", e.message, null)
             }
         }
+    }
+
+    // ── HCS 입력 (iOS fetchHcsInputs와 같은 형식) ─────────────────────
+    // Samsung Health Data SDK에는 HRV(SDNN)·호흡수·안정시 심박수 타입이 없다.
+    // HRV·호흡수는 보내지 않아 HCS 엔진이 결측으로 처리하게 하고,
+    // 안정시 심박수는 밤마다 수면 중 심박수 중앙값으로 대신한다.
+
+    private fun fetchHcsInputs(days: Int, result: MethodChannel.Result) {
+        scope.launch {
+            try {
+                healthInit?.join() // 앱 시작 직후 호출되면 권한 요청이 끝날 때까지 기다린다
+                val store = healthStore ?: run {
+                    result.error("NOT_CONNECTED", "Samsung Health 미연결", null)
+                    return@launch
+                }
+                result.success(queryHcsInputs(store, days))
+            } catch (e: Exception) {
+                Log.e(TAG, "HCS 입력 조회 실패: ${e.message}")
+                result.error("READ_ERROR", e.message, null)
+            }
+        }
+    }
+
+    private suspend fun queryHcsInputs(store: HealthDataStore, days: Int): Map<String, Any> {
+        val now = Instant.now()
+        val since = now.minusSeconds((days + 1L) * 86400)
+        val payload = mutableMapOf<String, Any>()
+
+        val watchByDevice = mutableMapOf<String, Boolean>()
+        suspend fun isWatch(dp: HealthDataPoint): Boolean {
+            val deviceId = dp.dataSource?.deviceId ?: return false
+            return watchByDevice.getOrPut(deviceId) {
+                runCatching {
+                    withContext(Dispatchers.IO) { store.deviceManager.getDeviceAsync(deviceId).get() }
+                        ?.deviceType == DeviceGroup.WATCH
+                }.getOrDefault(false)
+            }
+        }
+
+        // 프로필 (성별·생년월일, 체성분 기록이 없을 때의 키·체중)
+        var profileHeightCm: Float? = null
+        var profileWeightKg: Float? = null
+        runCatching {
+            val req = (DataTypes.USER_PROFILE.readDataRequestBuilder as ReadDataRequest.UserProfileBuilder).build()
+            withContext(Dispatchers.IO) { store.readDataAsync(req).get() }.dataList.firstOrNull()
+        }.onFailure { Log.w(TAG, "프로필 조회 실패: ${it.message}") }.getOrNull()?.let { profile ->
+            payload["sex"] = when (profile.getValue(DataType.UserProfileDataType.GENDER)) {
+                DataType.UserProfileDataType.Gender.GENDER_MALE -> "male"
+                DataType.UserProfileDataType.Gender.GENDER_FEMALE -> "female"
+                else -> "notSet"
+            }
+            val dob = profile.getValue(DataType.UserProfileDataType.DATE_OF_BIRTH)?.filter { it.isDigit() }
+            if (dob != null && dob.length >= 8) {
+                payload["birthDate"] = "${dob.substring(0, 4)}-${dob.substring(4, 6)}-${dob.substring(6, 8)}"
+            }
+            profileHeightCm = profile.getValue(DataType.UserProfileDataType.HEIGHT)
+            profileWeightKg = profile.getValue(DataType.UserProfileDataType.WEIGHT)
+        }
+
+        // 수면: asleep 단계(LIGHT/DEEP/REM)만 보낸다. 단계 정보가 없으면 세션 전체를 asleep으로 본다.
+        val asleepStages = setOf(
+            DataType.SleepType.StageType.LIGHT,
+            DataType.SleepType.StageType.DEEP,
+            DataType.SleepType.StageType.REM,
+        )
+        val sleep = mutableListOf<Map<String, Any>>()
+        val windows = mutableListOf<Pair<Instant, Instant>>()
+        runCatching {
+            readAll(store, InstantTimeFilter.of(since, now)) { DataTypes.SLEEP.readDataRequestBuilder }
+                .forEach { dp ->
+                    val start = dp.startTime ?: return@forEach
+                    val end = dp.endTime ?: return@forEach
+                    val watch = isWatch(dp)
+                    windows += start to end
+                    val sessions = dp.getValue(DataType.SleepType.SESSIONS).orEmpty()
+                    if (sessions.isEmpty()) {
+                        sleep += sleepInterval(start, end, watch)
+                    }
+                    sessions.forEach { session ->
+                        val stages = session.stages.orEmpty()
+                        if (stages.isEmpty()) {
+                            sleep += sleepInterval(session.startTime, session.endTime, watch)
+                        } else {
+                            stages.filter { it.stage in asleepStages }
+                                .forEach { sleep += sleepInterval(it.startTime, it.endTime, watch) }
+                        }
+                    }
+                }
+        }.onFailure { Log.w(TAG, "HCS 수면 조회 실패: ${it.message}") }
+        payload["sleep"] = sleep
+
+        // 수면 세션 구간 안의 심박수·산소포화도·피부온도
+        val heartRate = mutableListOf<Map<String, Any>>()
+        val spo2 = mutableListOf<Map<String, Any>>()
+        val skinTemp = mutableListOf<Map<String, Any>>()
+        val restingHeartRate = mutableListOf<Map<String, Any>>()
+        for ((start, end) in mergedWindows(windows)) {
+            val filter = InstantTimeFilter.of(start, end)
+            val nightHR = mutableListOf<Pair<Double, Boolean>>()
+            runCatching {
+                readAll(store, filter) { DataTypes.HEART_RATE.readDataRequestBuilder }.forEach { dp ->
+                    val watch = isWatch(dp)
+                    val series = dp.getValue(DataType.HeartRateType.SERIES_DATA).orEmpty()
+                    if (series.isNotEmpty()) {
+                        series.forEach { heartRate += hcsSample(it.startTime, it.heartRate, watch) }
+                        series.forEach { nightHR += it.heartRate.toDouble() to watch }
+                    } else {
+                        val hr = dp.getValue(DataType.HeartRateType.HEART_RATE) ?: return@forEach
+                        heartRate += hcsSample(dp.startTime, hr, watch)
+                        nightHR += hr.toDouble() to watch
+                    }
+                }
+            }.onFailure { Log.w(TAG, "HCS 심박수 조회 실패: ${it.message}") }
+
+            // 같은 밤에 워치 기록이 있으면 워치 값만 쓴다 (nightly_aggregator와 같은 규칙)
+            val hasWatch = nightHR.any { it.second }
+            val nightValues = nightHR.filter { !hasWatch || it.second }.map { it.first }.filter { it in 30.0..200.0 }
+            if (nightValues.size >= 10) {
+                restingHeartRate += hcsSample(end, median(nightValues), hasWatch)
+            }
+
+            runCatching {
+                readAll(store, filter) { DataTypes.BLOOD_OXYGEN.readDataRequestBuilder }.forEach { dp ->
+                    val watch = isWatch(dp)
+                    val series = dp.getValue(DataType.BloodOxygenType.SERIES_DATA).orEmpty()
+                    if (series.isNotEmpty()) {
+                        series.forEach { spo2 += hcsSample(it.startTime, it.oxygenSaturation, watch) }
+                    } else {
+                        val v = dp.getValue(DataType.BloodOxygenType.OXYGEN_SATURATION) ?: return@forEach
+                        spo2 += hcsSample(dp.startTime, v, watch)
+                    }
+                }
+            }.onFailure { Log.w(TAG, "HCS 산소포화도 조회 실패: ${it.message}") }
+
+            runCatching {
+                readAll(store, filter) { DataTypes.SKIN_TEMPERATURE.readDataRequestBuilder }.forEach { dp ->
+                    val watch = isWatch(dp)
+                    val series = dp.getValue(DataType.SkinTemperatureType.SERIES_DATA).orEmpty()
+                    if (series.isNotEmpty()) {
+                        series.forEach { skinTemp += hcsSample(it.startTime, it.skinTemperature, watch) }
+                    } else {
+                        val v = dp.getValue(DataType.SkinTemperatureType.SKIN_TEMPERATURE) ?: return@forEach
+                        skinTemp += hcsSample(dp.startTime, v, watch)
+                    }
+                }
+            }.onFailure { Log.w(TAG, "HCS 피부온도 조회 실패: ${it.message}") }
+        }
+        payload["heartRate"] = heartRate
+        payload["spo2"] = spo2
+        payload["wristTemp"] = skinTemp
+        payload["restingHeartRate"] = restingHeartRate
+
+        // VO2 max: 최근 90일 운동 기록
+        val vo2max = mutableListOf<Map<String, Any>>()
+        runCatching {
+            val filter = InstantTimeFilter.of(now.minusSeconds(90L * 86400), now)
+            readAll(store, filter) { DataTypes.EXERCISE.readDataRequestBuilder }.forEach { dp ->
+                val watch = isWatch(dp)
+                dp.getValue(DataType.ExerciseType.SESSIONS).orEmpty().forEach { session ->
+                    session.vo2Max?.let { vo2max += hcsSample(session.startTime, it, watch) }
+                }
+            }
+        }.onFailure { Log.w(TAG, "HCS VO2 max 조회 실패: ${it.message}") }
+        payload["vo2max"] = vo2max
+
+        // BMI·키·체중: 가장 최근 체성분 기록, 없으면 프로필 값
+        runCatching {
+            @Suppress("UNCHECKED_CAST")
+            val req = (DataTypes.BODY_COMPOSITION.readDataRequestBuilder as ReadDataRequest.DualTimeBuilder<HealthDataPoint>)
+                .setInstantTimeFilter(InstantTimeFilter.of(now.minusSeconds(10L * 365 * 86400), now))
+                .setOrdering(Ordering.DESC)
+                .setLimit(1)
+                .build()
+            withContext(Dispatchers.IO) { store.readDataAsync(req).get() }.dataList.firstOrNull()
+        }.onFailure { Log.w(TAG, "HCS 체성분 조회 실패: ${it.message}") }.getOrNull()?.let { dp ->
+            dp.getValue(DataType.BodyCompositionType.BODY_MASS_INDEX)?.let { payload["bmi"] = hcsSample(dp.startTime, it) }
+            dp.getValue(DataType.BodyCompositionType.HEIGHT)?.let { payload["heightM"] = hcsSample(dp.startTime, it / 100f) }
+            dp.getValue(DataType.BodyCompositionType.WEIGHT)?.let { payload["bodyMassKg"] = hcsSample(dp.startTime, it) }
+        }
+        if ("heightM" !in payload) profileHeightCm?.let { payload["heightM"] = hcsSample(now, it / 100f) }
+        if ("bodyMassKg" !in payload) profileWeightKg?.let { payload["bodyMassKg"] = hcsSample(now, it) }
+
+        return payload
+    }
+
+    /** 페이지 토큰을 따라가며 구간 안의 데이터를 모두 읽는다. */
+    @Suppress("UNCHECKED_CAST")
+    private suspend fun readAll(
+        store: HealthDataStore,
+        filter: InstantTimeFilter,
+        newBuilder: () -> Any,
+    ): List<HealthDataPoint> {
+        val out = mutableListOf<HealthDataPoint>()
+        var token: String? = null
+        do {
+            val builder = (newBuilder() as ReadDataRequest.DualTimeBuilder<HealthDataPoint>)
+                .setInstantTimeFilter(filter)
+                .setOrdering(Ordering.ASC)
+            token?.let { builder.setPageToken(it) }
+            val response = withContext(Dispatchers.IO) { store.readDataAsync(builder.build()).get() }
+            out += response.dataList
+            val next = response.pageToken
+            if (next == token) break
+            token = next
+        } while (!token.isNullOrEmpty())
+        return out
+    }
+
+    private fun mergedWindows(windows: List<Pair<Instant, Instant>>): List<Pair<Instant, Instant>> {
+        val out = mutableListOf<Pair<Instant, Instant>>()
+        for (w in windows.sortedBy { it.first }) {
+            val last = out.lastOrNull()
+            if (last != null && !w.first.isAfter(last.second)) {
+                out[out.size - 1] = last.first to maxOf(last.second, w.second)
+            } else {
+                out += w
+            }
+        }
+        return out
+    }
+
+    private fun sleepInterval(start: Instant, end: Instant, watch: Boolean) =
+        mapOf("start" to start.toEpochMilli(), "end" to end.toEpochMilli(), "watch" to watch)
+
+    private fun hcsSample(t: Instant, v: Number, watch: Boolean = false) =
+        mapOf("t" to t.toEpochMilli(), "v" to v.toDouble(), "watch" to watch)
+
+    private fun median(xs: List<Double>): Double {
+        val s = xs.sorted()
+        val mid = s.size / 2
+        return if (s.size % 2 == 1) s[mid] else (s[mid - 1] + s[mid]) / 2
     }
 
     // ── 워치 채널 ─────────────────────────────────────────────────────

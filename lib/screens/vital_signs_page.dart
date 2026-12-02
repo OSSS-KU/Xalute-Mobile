@@ -440,7 +440,7 @@ class _DataView extends StatelessWidget {
         const SizedBox(height: 14),
 
         // 메인에는 심장 건강 점수(HCS-A/HCS-B)만 요약해서 보여주고,
-        // 탭하면 세부 지표 페이지로 이동한다. (HealthKit 기반이라 iOS만 지원)
+        // 탭하면 세부 지표 페이지로 이동한다. (iOS HealthKit / Android Samsung Health)
         if (hcs.isSupported) ...[
           _HcsSummaryCard(
             hcs: hcs,
@@ -836,7 +836,8 @@ class _HcsACard extends StatelessWidget {
         _HelpEntry(l10n.helpWhatItMeans, l10n.hcsAHelpMeaning),
         _HelpEntry(l10n.hcsAHelpItemsTitle, l10n.hcsAHelpItems),
         _HelpEntry(l10n.hcsAHelpCoverageTitle, l10n.hcsAHelpCoverage),
-        _HelpEntry(l10n.hcsAHelpConditionsTitle, l10n.hcsAHelpConditions),
+        _HelpEntry(l10n.hcsAHelpConditionsTitle,
+            Platform.isAndroid ? l10n.hcsAHelpConditionsAndroid : l10n.hcsAHelpConditions),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -845,7 +846,9 @@ class _HcsACard extends StatelessWidget {
             Text(l10n.hcsNotCalculated, style: TextStyle(fontSize: 13, color: Colors.grey.shade500))
           else if (a.reason != null)
             Text(
-              a.reason == HcsAUnavailableReason.underage ? l10n.hcsAUnderage : l10n.hcsANoProfile,
+              a.reason == HcsAUnavailableReason.underage
+                  ? l10n.hcsAUnderage
+                  : Platform.isAndroid ? l10n.hcsANoProfileAndroid : l10n.hcsANoProfile,
               style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
             )
           else ...[
@@ -985,7 +988,8 @@ class _HcsBCard extends StatelessWidget {
         _HelpEntry(l10n.hcsBHelpBaselineTitle, l10n.hcsBHelpBaseline),
         _HelpEntry(l10n.hcsBHelpLevelsTitle, l10n.hcsBHelpLevels),
         _HelpEntry(l10n.hcsBHelpIndexTitle, l10n.hcsBHelpIndex),
-        _HelpEntry(l10n.hcsBHelpGuideTitle, l10n.hcsBHelpGuide),
+        _HelpEntry(l10n.hcsBHelpGuideTitle,
+            Platform.isAndroid ? l10n.hcsBHelpGuideAndroid : l10n.hcsBHelpGuide),
       ],
       child: b == null
           ? Text(l10n.hcsNotCalculated, style: TextStyle(fontSize: 13, color: Colors.grey.shade500))

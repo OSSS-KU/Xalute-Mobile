@@ -573,6 +573,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hcsANoProfile => 'HCS-A를 계산하려면 건강 앱에서 성별과 생년월일을 설정해 주세요.';
 
   @override
+  String get hcsANoProfileAndroid => 'HCS-A를 계산하려면 Samsung Health > 프로필에서 성별과 생년월일을 설정해 주세요.';
+
+  @override
   String hcsACoverage(int available, int total) {
     return '$total개 중 $available개 지표로 계산됨';
   }
@@ -590,6 +593,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hcsAHelpConditions => '아래를 해 두면 각 지표가 자동으로 기록됩니다.\n• 안정시 심박수: 낮 동안 워치를 착용해 주세요.\n• 야간 산소포화도: 워치 설정 > 혈중 산소에서 백그라운드 측정을 켜고, 워치를 찬 채 주무세요.\n• 야간 HRV·호흡수: 건강 앱 > 수면에서 수면 일정과 수면 추적을 켜고, 워치를 찬 채 3시간 이상 주무세요.\n• VO2 max: 워치 운동 앱으로 실외 걷기·달리기·하이킹을 기록해 주세요.\n• BMI: 건강 앱에 키와 체중을 입력해 주세요.\n• 손목 온도 변화: 수면 추적을 켜고 워치를 찬 채 주무세요. 이틀 이상 간격을 둔 밤 기록이 2일 이상 쌓이면 계산됩니다.\n최근 7일 기록이 없으면 가장 최근 하루의 기록으로 계산합니다.';
+
+  @override
+  String get hcsAHelpConditionsAndroid => '아래를 해 두면 각 지표가 자동으로 기록됩니다.\n• 심박수(안정시 대체): Samsung Health에서 심박수 측정을 \'항상 측정\'으로 두고, 워치를 찬 채 3시간 이상 주무세요. 수면 중 심박수로 계산합니다.\n• 야간 산소포화도: 워치 설정 > 혈중 산소에서 수면 중 측정을 켜고, 워치를 찬 채 주무세요.\n• VO2 max: 워치로 실외 달리기를 기록해 주세요.\n• BMI: Samsung Health에 키와 체중을 입력해 주세요.\n• 피부 온도 변화: 수면 중 피부 온도 측정을 지원하는 워치를 찬 채 주무세요. 이틀 이상 간격을 둔 밤 기록이 2일 이상 쌓이면 계산됩니다.\n• HRV·호흡수는 Samsung Health에서 제공하지 않아 계산에서 제외됩니다.\n최근 7일 기록이 없으면 가장 최근 하루의 기록으로 계산합니다.';
 
   @override
   String get hcsBSubtitle => '어젯밤을 평소 상태와 비교';
@@ -640,6 +646,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hcsBHelpGuide => 'HCS-B는 매일 밤 수면 중 기록을 평소와 비교합니다. 아래를 해 두면 자동으로 기록됩니다.\n• 건강 앱 > 수면에서 수면 일정과 수면 추적을 켜고, 워치를 찬 채 3시간 이상 주무세요. (야간 심박수·HRV·호흡수·손목 온도)\n• 워치 설정 > 혈중 산소에서 백그라운드 측정을 켜 주세요. (야간 산소포화도)\n• 어젯밤 기록과, 그보다 이틀 이상 앞선 밤의 기록이 있으면 계산됩니다. 매일 밤 착용할수록 결과가 정확해집니다.';
+
+  @override
+  String get hcsBHelpGuideAndroid => 'HCS-B는 매일 밤 수면 중 기록을 평소와 비교합니다. 아래를 해 두면 자동으로 기록됩니다.\n• 워치를 찬 채 3시간 이상 주무세요. (야간 심박수·피부 온도)\n• 워치 설정 > 혈중 산소에서 수면 중 측정을 켜 주세요. (야간 산소포화도)\n• HRV·호흡수는 Samsung Health에서 제공하지 않아 나머지 지표로 비교합니다.\n• 어젯밤 기록과, 그보다 이틀 이상 앞선 밤의 기록이 있으면 계산됩니다. 매일 밤 착용할수록 결과가 정확해집니다.';
 
   @override
   String get hcsBIndexLabel => '편차 지수';

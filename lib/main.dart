@@ -70,6 +70,7 @@ void main() async {
     if (Platform.isAndroid) {
       debugPrint("🟢 Android 환경 - setupWatchListener 실행");
       setupWatchListener();
+      hcsService.refresh();
 
       final context = navigatorKey.currentContext!;
       final ecgService = Provider.of<EcgDataService>(context, listen: false);

@@ -573,6 +573,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hcsANoProfile => 'Set your sex and date of birth in the Health app to calculate HCS-A.';
 
   @override
+  String get hcsANoProfileAndroid => 'Set your sex and date of birth in Samsung Health > Profile to calculate HCS-A.';
+
+  @override
   String hcsACoverage(int available, int total) {
     return 'Calculated from $available of $total metrics';
   }
@@ -590,6 +593,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hcsAHelpConditions => 'Set up the following and each metric is recorded automatically.\n• Resting heart rate: wear your watch during the day.\n• Overnight SpO2: turn on background measurements in Watch Settings > Blood Oxygen, and sleep wearing your watch.\n• Overnight HRV and respiratory rate: turn on a sleep schedule and Sleep tracking in Health > Sleep, and sleep at least 3 hours wearing your watch.\n• VO2 max: record an outdoor walk, run or hike with the Workout app on your watch.\n• BMI: enter your height and weight in the Health app.\n• Wrist temperature change: turn on Sleep tracking and sleep wearing your watch. It is calculated once you have nights recorded at least two days apart.\nIf there is nothing in the last 7 days, the most recent single day is used.';
+
+  @override
+  String get hcsAHelpConditionsAndroid => 'Set up the following and each metric is recorded automatically.\n• Heart rate (in place of resting heart rate): set heart rate measurement to Always in Samsung Health, and sleep at least 3 hours wearing your watch. Your sleeping heart rate is used.\n• Overnight SpO2: turn on measurement during sleep in Watch Settings > Blood Oxygen, and sleep wearing your watch.\n• VO2 max: record an outdoor run with your watch.\n• BMI: enter your height and weight in Samsung Health.\n• Skin temperature change: sleep wearing a watch that measures skin temperature during sleep. It is calculated once you have nights recorded at least two days apart.\n• HRV and respiratory rate are not provided by Samsung Health, so they are left out.\nIf there is nothing in the last 7 days, the most recent single day is used.';
 
   @override
   String get hcsBSubtitle => 'Last night compared with your usual';
@@ -640,6 +646,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hcsBHelpGuide => 'HCS-B compares what is recorded while you sleep with your usual nights. Set up the following and it is recorded automatically.\n• Turn on a sleep schedule and Sleep tracking in Health > Sleep, and sleep at least 3 hours wearing your watch. (overnight heart rate, HRV, respiratory rate, wrist temperature)\n• Turn on background measurements in Watch Settings > Blood Oxygen. (overnight SpO2)\n• It is calculated once you have last night\'s record and one from at least two days earlier. Wearing your watch every night makes the result more reliable.';
+
+  @override
+  String get hcsBHelpGuideAndroid => 'HCS-B compares what is recorded while you sleep with your usual nights. Set up the following and it is recorded automatically.\n• Sleep at least 3 hours wearing your watch. (overnight heart rate, skin temperature)\n• Turn on measurement during sleep in Watch Settings > Blood Oxygen. (overnight SpO2)\n• HRV and respiratory rate are not provided by Samsung Health, so the remaining metrics are compared.\n• It is calculated once you have last night\'s record and one from at least two days earlier. Wearing your watch every night makes the result more reliable.';
 
   @override
   String get hcsBIndexLabel => 'Deviation index';

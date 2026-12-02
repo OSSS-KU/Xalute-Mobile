@@ -13,8 +13,9 @@ import 'hcs_models.dart';
 import 'nightly_aggregator.dart';
 
 /// 심장 건강 점수(HCS-A / HCS-B) 계산 서비스.
-/// 현재 HealthKit(iOS)만 데이터 소스로 지원한다.
-/// 데모 시나리오를 켜면 HealthKit 대신 예시 데이터를 같은 계산 엔진에 넣는다.
+/// 데이터 소스는 iOS HealthKit, Android Samsung Health이며 둘 다 fetchHcsInputs로 같은 형식을 넘긴다.
+/// Samsung Health는 HRV·호흡수를 제공하지 않아 Android에서는 해당 지표가 결측으로 계산된다.
+/// 데모 시나리오를 켜면 실제 데이터 대신 예시 데이터를 같은 계산 엔진에 넣는다.
 class HcsService extends ChangeNotifier {
   static const _channel = MethodChannel('com.example.xalute/watch');
   static const _demoPrefsKey = 'hcsDemoScenario';
@@ -39,7 +40,7 @@ class HcsService extends ChangeNotifier {
   HcsDemoScenario? demoScenario;
 
   bool get isDemo => demoScenario != null;
-  bool get isSupported => Platform.isIOS || isDemo;
+  bool get isSupported => Platform.isIOS || Platform.isAndroid || isDemo;
   bool get hasResult => hcsA != null || hcsB != null;
 
   Future<void> loadDemoSetting() async {

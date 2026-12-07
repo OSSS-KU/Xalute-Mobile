@@ -3,7 +3,7 @@ import UIKit
 import HealthKit
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let healthStore = HKHealthStore()
   private var watchChannel: FlutterMethodChannel?
   private var observersSetUp = false
@@ -14,18 +14,19 @@ import HealthKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
 
-    let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
-
-    guard let controller = window?.rootViewController as? FlutterViewController else {
-      return result
-    }
+  // UIScene 생명주기(iOS 27 SDK 필수)에서는 window가 SceneDelegate에 생기므로,
+  // 엔진이 만들어진 시점에 플러그인과 채널을 등록한다.
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    let messenger = engineBridge.applicationRegistrar.messenger()
 
     // ── ECG channel (existing) ──────────────────────────────────────
     let ecgChannel = FlutterMethodChannel(
       name: "com.example.health/ecg",
-      binaryMessenger: controller.binaryMessenger
+      binaryMessenger: messenger
     )
     ecgChannel.setMethodCallHandler { [weak self] call, flutterResult in
       guard let self = self else { return }
@@ -43,7 +44,7 @@ import HealthKit
     // ── Vital signs channel (same name as Android) ─────────────────
     let vitalChannel = FlutterMethodChannel(
       name: "com.example.xalute/watch",
-      binaryMessenger: controller.binaryMessenger
+      binaryMessenger: messenger
     )
     self.watchChannel = vitalChannel
     vitalChannel.setMethodCallHandler { [weak self] call, flutterResult in
@@ -57,8 +58,6 @@ import HealthKit
         flutterResult(FlutterMethodNotImplemented)
       }
     }
-
-    return result
   }
 
   // ─── HealthKit 권한 ─────────────────────────────────────────────
@@ -489,4 +488,8 @@ import HealthKit
       self.healthStore.execute(voltageQuery)
     }
   }
+}
+
+// Required by the iOS 27 SDK (UIScene life cycle); referenced from Info.plist.
+class SceneDelegate: FlutterSceneDelegate {
 }

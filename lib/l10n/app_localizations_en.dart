@@ -27,7 +27,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get watchCheckConnection => 'Please check your watch connection.';
 
   @override
-  String get watchMeasureEcgConfirm => 'Do you want to measure ECG on your watch?';
+  String get watchMeasureEcgConfirm =>
+      'Do you want to measure ECG on your watch?';
 
   @override
   String get watchAppLaunched => 'Watch app launched';
@@ -52,13 +53,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scoreHelpTitle => 'About your scores';
 
   @override
-  String get dailyReportUpdating => 'Updating your daily report\nPlease wait a moment';
+  String get dailyReportUpdating =>
+      'Updating your daily report\nPlease wait a moment';
 
   @override
   String get vitalsEmptyTitle => 'No vital data measured yet';
 
   @override
-  String get vitalsEmptyBody => 'Measure an ECG on your watch to see\nSpO2, heart rate, and skin temperature';
+  String get vitalsEmptyBody =>
+      'Measure an ECG on your watch to see\nSpO2, heart rate, and skin temperature';
 
   @override
   String get ecgFetch => 'Fetch ECG';
@@ -87,31 +90,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get energyScore => 'Energy Score';
 
   @override
-  String get energyHelpMeaning => 'A 0–100 score from Samsung Health estimating how much energy you have available today. Higher means you are better recovered and ready for activity.';
+  String get energyHelpMeaning =>
+      'A 0–100 score from Samsung Health estimating how much energy you have available today. Higher means you are better recovered and ready for activity.';
 
   @override
   String get activity => 'Activity';
 
   @override
-  String get energyHelpActivity => 'Based on your activity and calories burned the previous day.';
+  String get energyHelpActivity =>
+      'Based on your activity and calories burned the previous day.';
 
   @override
   String get sleep => 'Sleep';
 
   @override
-  String get energyHelpSleep => 'Last night\'s total sleep time and sleep quality feed the score.';
+  String get energyHelpSleep =>
+      'Last night\'s total sleep time and sleep quality feed the score.';
 
   @override
   String get sleepHr => 'Sleep HR';
 
   @override
-  String get energyHelpSleepHr => 'Average heart rate during sleep. A lower resting heart rate usually means better recovery.';
+  String get energyHelpSleepHr =>
+      'Average heart rate during sleep. A lower resting heart rate usually means better recovery.';
 
   @override
   String get sleepHrv => 'Sleep HRV';
 
   @override
-  String get energyHelpSleepHrv => 'Heart-rate variability during sleep, a marker of nervous-system recovery. Shown as “--” when your device does not provide it.';
+  String get energyHelpSleepHrv =>
+      'Heart-rate variability during sleep, a marker of nervous-system recovery. Shown as “--” when your device does not provide it.';
 
   @override
   String get today => 'Today';
@@ -131,31 +139,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalSleepTime => 'Total sleep time';
 
   @override
-  String get sleepHelpTotal => '7–9 hours scores highest. Sleeping too little or too much lowers the score.';
+  String get sleepHelpTotal =>
+      '7–9 hours scores highest. Sleeping too little or too much lowers the score.';
 
   @override
   String get sleepCycles => 'Sleep cycles';
 
   @override
-  String get sleepHelpCycles => 'The number of times you entered REM sleep. More complete cycles (around 4–5) means more restorative sleep.';
+  String get sleepHelpCycles =>
+      'The number of times you entered REM sleep. More complete cycles (around 4–5) means more restorative sleep.';
 
   @override
   String get awakeRestless => 'Awake / restless';
 
   @override
-  String get sleepHelpAwake => 'Time spent awake or restless during the night. Less is better.';
+  String get sleepHelpAwake =>
+      'Time spent awake or restless during the night. Less is better.';
 
   @override
   String get physicalRecoveryDeep => 'Physical recovery (Deep)';
 
   @override
-  String get sleepHelpDeep => 'Share of deep sleep, which restores your body. About 20% of total sleep is ideal.';
+  String get sleepHelpDeep =>
+      'Share of deep sleep, which restores your body. About 20% of total sleep is ideal.';
 
   @override
   String get mentalRecoveryRem => 'Mental recovery (REM)';
 
   @override
-  String get sleepHelpRem => 'Share of REM sleep, which supports memory and mood. About 25% of total sleep is ideal.';
+  String get sleepHelpRem =>
+      'Share of REM sleep, which supports memory and mood. About 25% of total sleep is ideal.';
 
   @override
   String get lastNight => 'Last night';
@@ -184,31 +197,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ecgHelpWhatTitle => 'What it does';
 
   @override
-  String get ecgHelpWhat => 'Measuring an ECG on your watch records your heart\'s electrical activity to screen for irregular rhythms such as atrial fibrillation.';
+  String get ecgHelpWhat =>
+      'Measuring an ECG on your watch records your heart\'s electrical activity to screen for irregular rhythms such as atrial fibrillation.';
 
   @override
   String get ecgHelpVitalsTitle => 'Vital signs captured';
 
   @override
-  String get ecgHelpVitals => 'Each measurement also collects your SpO2, heart rate and skin temperature at the same time.';
+  String get ecgHelpVitals =>
+      'Each measurement also collects your SpO2, heart rate and skin temperature at the same time.';
 
   @override
   String get ecgHelpReportTitle => 'Feeds your daily report';
 
   @override
-  String get ecgHelpReport => 'These readings are automatically reflected in your daily report.';
+  String get ecgHelpReport =>
+      'These readings are automatically reflected in your daily report.';
 
   @override
   String get ecgHelpRecordsTitle => 'Saved to records';
 
   @override
-  String get ecgHelpRecords => 'Every measurement is saved to your records calendar, so you can track your heart health over time.';
+  String get ecgHelpRecords =>
+      'Every measurement is saved to your records calendar, so you can track your heart health over time.';
 
   @override
   String get scoreHelpTipTitle => 'Tip';
 
   @override
-  String get scoreHelpTip => 'Tap the score card to open its detailed metrics and guidance.';
+  String get scoreHelpTip =>
+      'Tap the score card to open its detailed metrics and guidance.';
 
   @override
   String get scoreHelpButtonTooltip => 'About this score';
@@ -270,25 +288,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ecgAnalysisHelpHowTitle => 'How it works';
 
   @override
-  String get ecgAnalysisHelpHow => 'Your single-lead watch recording is analysed by AI to screen for irregular heart rhythms such as atrial fibrillation.';
+  String get ecgAnalysisHelpHow =>
+      'Your single-lead watch recording is analysed by AI to screen for irregular heart rhythms such as atrial fibrillation.';
 
   @override
   String get ecgAnalysisHelpAiTitle => 'What AI looks for';
 
   @override
-  String get ecgAnalysisHelpAi => 'The model flags patterns associated with AMI, IMI and LMI — types of myocardial infarction — when probability exceeds 70 %.';
+  String get ecgAnalysisHelpAi =>
+      'The model flags patterns associated with AMI, IMI and LMI — types of myocardial infarction — when probability exceeds 70 %.';
 
   @override
   String get ecgAnalysisHelpViewTitle => 'Viewing results';
 
   @override
-  String get ecgAnalysisHelpView => 'Tap any record below to open the full waveform, lead selector, and detailed findings from the analysis.';
+  String get ecgAnalysisHelpView =>
+      'Tap any record below to open the full waveform, lead selector, and detailed findings from the analysis.';
 
   @override
   String get ecgAnalysisHelpDisclaimerTitle => 'Disclaimer';
 
   @override
-  String get ecgAnalysisHelpDisclaimer => 'This is a screening tool only. It does not replace a clinical ECG or medical diagnosis. Consult a doctor if you have concerns.';
+  String get ecgAnalysisHelpDisclaimer =>
+      'This is a screening tool only. It does not replace a clinical ECG or medical diagnosis. Consult a doctor if you have concerns.';
 
   @override
   String get ecgEmptyTitle => 'No ECG recorded yet';
@@ -352,7 +374,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ecgHelpSavedHereTitle => 'Saved here';
 
   @override
-  String get ecgHelpSavedHere => 'Every measurement is stored on this calendar, so you can track your heart health over time.';
+  String get ecgHelpSavedHere =>
+      'Every measurement is stored on this calendar, so you can track your heart health over time.';
 
   @override
   String get noScoreRecordForDay => 'No score record for this day';
@@ -549,19 +572,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hcsASubtitle => 'Compared with people of your sex and age';
 
   @override
-  String get hcsAHelpMeaning => 'A 0–100 score of your heart health compared with people of the same sex and age group. Each metric is scored 0–10 and combined as a weighted average.';
+  String get hcsAHelpMeaning =>
+      'A 0–100 score of your heart health compared with people of the same sex and age group. Each metric is scored 0–10 and combined as a weighted average.';
 
   @override
   String get hcsAHelpItemsTitle => 'Metrics';
 
   @override
-  String get hcsAHelpItems => 'Resting heart rate, overnight SpO2, HRV and respiratory rate, VO2 max, BMI and wrist temperature change. Metrics without data are shown as “No data” and are not counted.';
+  String get hcsAHelpItems =>
+      'Resting heart rate, overnight SpO2, HRV and respiratory rate, VO2 max, BMI and wrist temperature change. Metrics without data are shown as “No data” and are not counted.';
 
   @override
   String get hcsAHelpCoverageTitle => 'Coverage';
 
   @override
-  String get hcsAHelpCoverage => 'When only some metrics are available, their weights are rescaled to add up to 100%. A score is calculated as long as at least one metric is available.';
+  String get hcsAHelpCoverage =>
+      'When only some metrics are available, their weights are rescaled to add up to 100%. A score is calculated as long as at least one metric is available.';
 
   @override
   String get hcsNotCalculated => 'Not calculated yet.';
@@ -570,10 +596,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hcsAUnderage => 'HCS-A is available for users aged 18 or older.';
 
   @override
-  String get hcsANoProfile => 'Set your sex and date of birth in the Health app to calculate HCS-A.';
+  String get hcsANoProfile =>
+      'Set your sex and date of birth in the Health app to calculate HCS-A.';
 
   @override
-  String get hcsANoProfileAndroid => 'Set your sex and date of birth in Samsung Health > Profile to calculate HCS-A.';
+  String get hcsANoProfileAndroid =>
+      'Set your sex and date of birth in Samsung Health > Profile to calculate HCS-A.';
 
   @override
   String hcsACoverage(int available, int total) {
@@ -592,10 +620,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hcsAHelpConditionsTitle => 'Measurement guide';
 
   @override
-  String get hcsAHelpConditions => 'Set up the following and each metric is recorded automatically.\n• Resting heart rate: wear your watch during the day.\n• Overnight SpO2: turn on background measurements in Watch Settings > Blood Oxygen, and sleep wearing your watch.\n• Overnight HRV and respiratory rate: turn on a sleep schedule and Sleep tracking in Health > Sleep, and sleep at least 3 hours wearing your watch.\n• VO2 max: record an outdoor walk, run or hike with the Workout app on your watch.\n• BMI: enter your height and weight in the Health app.\n• Wrist temperature change: turn on Sleep tracking and sleep wearing your watch. It is calculated once you have nights recorded at least two days apart.\nIf there is nothing in the last 7 days, the most recent single day is used.';
+  String get hcsAHelpConditions =>
+      'Set up the following and each metric is recorded automatically.\n• Resting heart rate: wear your watch during the day.\n• Overnight SpO2: turn on background measurements in Watch Settings > Blood Oxygen, and sleep wearing your watch.\n• Overnight HRV and respiratory rate: turn on a sleep schedule and Sleep tracking in Health > Sleep, and sleep at least 3 hours wearing your watch.\n• VO2 max: record an outdoor walk, run or hike with the Workout app on your watch.\n• BMI: enter your height and weight in the Health app.\n• Wrist temperature change: turn on Sleep tracking and sleep wearing your watch. It is calculated once you have nights recorded at least two days apart.\nIf there is nothing in the last 7 days, the most recent single day is used.';
 
   @override
-  String get hcsAHelpConditionsAndroid => 'Set up the following and each metric is recorded automatically.\n• Heart rate (in place of resting heart rate): set heart rate measurement to Always in Samsung Health, and sleep at least 3 hours wearing your watch. Your sleeping heart rate is used.\n• Overnight SpO2: turn on measurement during sleep in Watch Settings > Blood Oxygen, and sleep wearing your watch.\n• VO2 max: record an outdoor run with your watch.\n• BMI: enter your height and weight in Samsung Health.\n• Skin temperature change: sleep wearing a watch that measures skin temperature during sleep. It is calculated once you have nights recorded at least two days apart.\n• HRV and respiratory rate are not provided by Samsung Health, so they are left out.\nIf there is nothing in the last 7 days, the most recent single day is used.';
+  String get hcsAHelpConditionsAndroid =>
+      'Set up the following and each metric is recorded automatically.\n• Heart rate (in place of resting heart rate): set heart rate measurement to Always in Samsung Health, and sleep at least 3 hours wearing your watch. Your sleeping heart rate is used.\n• Overnight SpO2: turn on measurement during sleep in Watch Settings > Blood Oxygen, and sleep wearing your watch.\n• VO2 max: record an outdoor run with your watch.\n• BMI: enter your height and weight in Samsung Health.\n• Skin temperature change: sleep wearing a watch that measures skin temperature during sleep. It is calculated once you have nights recorded at least two days apart.\n• HRV and respiratory rate are not provided by Samsung Health, so they are left out.\nIf there is nothing in the last 7 days, the most recent single day is used.';
 
   @override
   String get hcsBSubtitle => 'Last night compared with your usual';
@@ -607,7 +637,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hcsBCautionDescription => 'A little different from your usual.';
 
   @override
-  String get hcsBAlertDescription => 'Very different from your usual. Check how you feel.';
+  String get hcsBAlertDescription =>
+      'Very different from your usual. Check how you feel.';
 
   @override
   String hcsBLearning(int nights, int required) {
@@ -615,40 +646,47 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get hcsBTooFewVariables => 'Not enough metrics were measured last night.';
+  String get hcsBTooFewVariables =>
+      'Not enough metrics were measured last night.';
 
   @override
   String get hcsBNoLastNight => 'No data from last night.';
 
   @override
-  String get hcsBHelpMeaning => 'Compares last night’s sleep-time vitals (HRV, heart rate, respiratory rate, SpO2, wrist temperature) with your own recent baseline to spot unusual changes.';
+  String get hcsBHelpMeaning =>
+      'Compares last night’s sleep-time vitals (HRV, heart rate, respiratory rate, SpO2, wrist temperature) with your own recent baseline to spot unusual changes.';
 
   @override
   String get hcsBHelpBaselineTitle => 'Baseline';
 
   @override
-  String get hcsBHelpBaseline => 'Your baseline is built from the 28 nights before the last 2 days. One valid night per metric is enough to start; results get more reliable as more nights are recorded.';
+  String get hcsBHelpBaseline =>
+      'Your baseline is built from the 28 nights before the last 2 days. One valid night per metric is enough to start; results get more reliable as more nights are recorded.';
 
   @override
   String get hcsBHelpLevelsTitle => 'Levels';
 
   @override
-  String get hcsBHelpLevels => 'Normal, Caution or Alert, based on how unusual last night was compared with your own past nights. Alert requires 2 unusual nights in a row.';
+  String get hcsBHelpLevels =>
+      'Normal, Caution or Alert, based on how unusual last night was compared with your own past nights. Alert requires 2 unusual nights in a row.';
 
   @override
   String get hcsBHelpIndexTitle => 'Deviation index';
 
   @override
-  String get hcsBHelpIndex => '0–100. Higher means closer to your usual. It is a personal measure and not meant for comparing with others.';
+  String get hcsBHelpIndex =>
+      '0–100. Higher means closer to your usual. It is a personal measure and not meant for comparing with others.';
 
   @override
   String get hcsBHelpGuideTitle => 'Measurement guide';
 
   @override
-  String get hcsBHelpGuide => 'HCS-B compares what is recorded while you sleep with your usual nights. Set up the following and it is recorded automatically.\n• Turn on a sleep schedule and Sleep tracking in Health > Sleep, and sleep at least 3 hours wearing your watch. (overnight heart rate, HRV, respiratory rate, wrist temperature)\n• Turn on background measurements in Watch Settings > Blood Oxygen. (overnight SpO2)\n• It is calculated once you have last night\'s record and one from at least two days earlier. Wearing your watch every night makes the result more reliable.';
+  String get hcsBHelpGuide =>
+      'HCS-B compares what is recorded while you sleep with your usual nights. Set up the following and it is recorded automatically.\n• Turn on a sleep schedule and Sleep tracking in Health > Sleep, and sleep at least 3 hours wearing your watch. (overnight heart rate, HRV, respiratory rate, wrist temperature)\n• Turn on background measurements in Watch Settings > Blood Oxygen. (overnight SpO2)\n• It is calculated once you have last night\'s record and one from at least two days earlier. Wearing your watch every night makes the result more reliable.';
 
   @override
-  String get hcsBHelpGuideAndroid => 'HCS-B compares what is recorded while you sleep with your usual nights. Set up the following and it is recorded automatically.\n• Sleep at least 3 hours wearing your watch. (overnight heart rate, skin temperature)\n• Turn on measurement during sleep in Watch Settings > Blood Oxygen. (overnight SpO2)\n• HRV and respiratory rate are not provided by Samsung Health, so the remaining metrics are compared.\n• It is calculated once you have last night\'s record and one from at least two days earlier. Wearing your watch every night makes the result more reliable.';
+  String get hcsBHelpGuideAndroid =>
+      'HCS-B compares what is recorded while you sleep with your usual nights. Set up the following and it is recorded automatically.\n• Sleep at least 3 hours wearing your watch. (overnight heart rate, skin temperature)\n• Turn on measurement during sleep in Watch Settings > Blood Oxygen. (overnight SpO2)\n• HRV and respiratory rate are not provided by Samsung Health, so the remaining metrics are compared.\n• It is calculated once you have last night\'s record and one from at least two days earlier. Wearing your watch every night makes the result more reliable.';
 
   @override
   String get hcsBIndexLabel => 'Deviation index';
@@ -664,19 +702,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get hcsDisclaimerNotMedical => 'HCS is not a medical device and does not diagnose disease.';
+  String get hcsDisclaimerNotMedical =>
+      'HCS is not a medical device and does not diagnose disease.';
 
   @override
-  String get hcsDisclaimerHcsB => 'An HCS-B alert means “different from your usual”; causes vary, including lack of sleep, alcohol, exercise or stress.';
+  String get hcsDisclaimerHcsB =>
+      'An HCS-B alert means “different from your usual”; causes vary, including lack of sleep, alcohol, exercise or stress.';
 
   @override
-  String get hcsDisclaimerSymptoms => 'If you have symptoms such as chest pain or shortness of breath, contact a medical facility regardless of your score.';
+  String get hcsDisclaimerSymptoms =>
+      'If you have symptoms such as chest pain or shortness of breath, contact a medical facility regardless of your score.';
 
   @override
-  String get scoreHelpHcsA => 'Your heart health compared with people of the same sex and age group (0–100).';
+  String get scoreHelpHcsA =>
+      'Your heart health compared with people of the same sex and age group (0–100).';
 
   @override
-  String get scoreHelpHcsB => 'Whether last night was different from your usual, based on your own 28-day baseline.';
+  String get scoreHelpHcsB =>
+      'Whether last night was different from your usual, based on your own 28-day baseline.';
 
   @override
   String get scoreHelpDisclaimerTitle => 'Note';
@@ -707,16 +750,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ecgHelpWhatIos => 'Record an ECG with the ECG app on your Apple Watch, then tap “Fetch ECG” to bring it in from the Health app. It records your heart\'s electrical activity to screen for irregular rhythms such as atrial fibrillation.';
+  String get ecgHelpWhatIos =>
+      'Record an ECG with the ECG app on your Apple Watch, then tap “Fetch ECG” to bring it in from the Health app. It records your heart\'s electrical activity to screen for irregular rhythms such as atrial fibrillation.';
 
   @override
   String get ecgHelpVitalsTitleIos => 'Vital signs from the Health app';
 
   @override
-  String get ecgHelpVitalsIos => 'SpO2, heart rate and wrist temperature are read from the Health app (Apple Watch), separately from ECG recordings.';
+  String get ecgHelpVitalsIos =>
+      'SpO2, heart rate and wrist temperature are read from the Health app (Apple Watch), separately from ECG recordings.';
 
   @override
-  String get ecgEmptyBodyIos => 'Record an ECG on your Apple Watch and fetch it to see a detailed analysis';
+  String get ecgEmptyBodyIos =>
+      'Record an ECG on your Apple Watch and fetch it to see a detailed analysis';
 
   @override
   String get developerOptions => 'Developer options';
@@ -725,7 +771,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hcsDemoData => 'Heart Centric Score demo';
 
   @override
-  String get hcsDemoHint => 'Shows the Heart Centric Score screens with generated sample data instead of your Health app data.';
+  String get hcsDemoHint =>
+      'Shows the Heart Centric Score screens with generated sample data instead of your Health app data.';
 
   @override
   String get hcsDemoOff => 'Off (real data)';

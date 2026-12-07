@@ -87,7 +87,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get energyScore => '에너지 점수';
 
   @override
-  String get energyHelpMeaning => '오늘 활용할 수 있는 에너지를 Samsung Health가 추정한 0–100점의 점수입니다. 점수가 높을수록 회복이 잘 되어 활동할 준비가 된 상태입니다.';
+  String get energyHelpMeaning =>
+      '오늘 활용할 수 있는 에너지를 Samsung Health가 추정한 0–100점의 점수입니다. 점수가 높을수록 회복이 잘 되어 활동할 준비가 된 상태입니다.';
 
   @override
   String get activity => '활동';
@@ -105,13 +106,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sleepHr => '수면 중 심박수';
 
   @override
-  String get energyHelpSleepHr => '수면 중 평균 심박수입니다. 안정 시 심박수가 낮을수록 대체로 회복이 잘 된 상태입니다.';
+  String get energyHelpSleepHr =>
+      '수면 중 평균 심박수입니다. 안정 시 심박수가 낮을수록 대체로 회복이 잘 된 상태입니다.';
 
   @override
   String get sleepHrv => '수면 중 HRV';
 
   @override
-  String get energyHelpSleepHrv => '수면 중 심박 변이도로, 자율신경계 회복을 나타내는 지표입니다. 기기에서 제공하지 않으면 “--”로 표시됩니다.';
+  String get energyHelpSleepHrv =>
+      '수면 중 심박 변이도로, 자율신경계 회복을 나타내는 지표입니다. 기기에서 제공하지 않으면 “--”로 표시됩니다.';
 
   @override
   String get today => '오늘';
@@ -131,13 +134,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get totalSleepTime => '총 수면 시간';
 
   @override
-  String get sleepHelpTotal => '7–9시간일 때 점수가 가장 높습니다. 너무 적게 자거나 너무 많이 자면 점수가 낮아집니다.';
+  String get sleepHelpTotal =>
+      '7–9시간일 때 점수가 가장 높습니다. 너무 적게 자거나 너무 많이 자면 점수가 낮아집니다.';
 
   @override
   String get sleepCycles => '수면 주기';
 
   @override
-  String get sleepHelpCycles => '렘수면에 들어간 횟수입니다. 완전한 주기가 많을수록(4–5회 정도) 회복에 도움이 되는 수면입니다.';
+  String get sleepHelpCycles =>
+      '렘수면에 들어간 횟수입니다. 완전한 주기가 많을수록(4–5회 정도) 회복에 도움이 되는 수면입니다.';
 
   @override
   String get awakeRestless => '깸 / 뒤척임';
@@ -184,7 +189,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ecgHelpWhatTitle => '측정 내용';
 
   @override
-  String get ecgHelpWhat => '워치로 심전도를 측정하면 심장의 전기 신호를 기록해 심방세동 같은 불규칙한 리듬을 선별합니다.';
+  String get ecgHelpWhat =>
+      '워치로 심전도를 측정하면 심장의 전기 신호를 기록해 심방세동 같은 불규칙한 리듬을 선별합니다.';
 
   @override
   String get ecgHelpVitalsTitle => '함께 측정되는 바이탈';
@@ -202,7 +208,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ecgHelpRecordsTitle => '기록 저장';
 
   @override
-  String get ecgHelpRecords => '모든 측정 결과는 기록 달력에 저장되어 심장 건강 변화를 꾸준히 확인할 수 있습니다.';
+  String get ecgHelpRecords =>
+      '모든 측정 결과는 기록 달력에 저장되어 심장 건강 변화를 꾸준히 확인할 수 있습니다.';
 
   @override
   String get scoreHelpTipTitle => '팁';
@@ -270,25 +277,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ecgAnalysisHelpHowTitle => '분석 방식';
 
   @override
-  String get ecgAnalysisHelpHow => '워치로 측정한 단일 유도 심전도를 AI가 분석해 심방세동 같은 불규칙한 심장 리듬을 선별합니다.';
+  String get ecgAnalysisHelpHow =>
+      '워치로 측정한 단일 유도 심전도를 AI가 분석해 심방세동 같은 불규칙한 심장 리듬을 선별합니다.';
 
   @override
   String get ecgAnalysisHelpAiTitle => 'AI가 확인하는 항목';
 
   @override
-  String get ecgAnalysisHelpAi => '심근경색의 유형인 AMI, IMI, LMI와 관련된 패턴의 확률이 70%를 넘으면 모델이 이를 표시합니다.';
+  String get ecgAnalysisHelpAi =>
+      '심근경색의 유형인 AMI, IMI, LMI와 관련된 패턴의 확률이 70%를 넘으면 모델이 이를 표시합니다.';
 
   @override
   String get ecgAnalysisHelpViewTitle => '결과 확인';
 
   @override
-  String get ecgAnalysisHelpView => '아래 기록을 누르면 전체 파형, 유도 선택, 분석 결과 상세를 볼 수 있습니다.';
+  String get ecgAnalysisHelpView =>
+      '아래 기록을 누르면 전체 파형, 유도 선택, 분석 결과 상세를 볼 수 있습니다.';
 
   @override
   String get ecgAnalysisHelpDisclaimerTitle => '주의 사항';
 
   @override
-  String get ecgAnalysisHelpDisclaimer => '이 기능은 선별 검사용 도구이며, 병원 심전도 검사나 의학적 진단을 대신하지 않습니다. 걱정되는 점이 있으면 의사와 상담하세요.';
+  String get ecgAnalysisHelpDisclaimer =>
+      '이 기능은 선별 검사용 도구이며, 병원 심전도 검사나 의학적 진단을 대신하지 않습니다. 걱정되는 점이 있으면 의사와 상담하세요.';
 
   @override
   String get ecgEmptyTitle => '아직 측정된 심전도가 없습니다';
@@ -352,7 +363,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ecgHelpSavedHereTitle => '기록 저장';
 
   @override
-  String get ecgHelpSavedHere => '모든 측정 결과가 이 달력에 저장되어 심장 건강 변화를 꾸준히 확인할 수 있습니다.';
+  String get ecgHelpSavedHere =>
+      '모든 측정 결과가 이 달력에 저장되어 심장 건강 변화를 꾸준히 확인할 수 있습니다.';
 
   @override
   String get noScoreRecordForDay => '이 날짜의 점수 기록이 없습니다';
@@ -549,19 +561,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hcsASubtitle => '같은 성별·나이대와 비교';
 
   @override
-  String get hcsAHelpMeaning => '같은 성별·나이대 사람들과 비교한 심장 건강 점수(0–100점)입니다. 지표마다 0–10점을 매긴 뒤 가중 평균합니다.';
+  String get hcsAHelpMeaning =>
+      '같은 성별·나이대 사람들과 비교한 심장 건강 점수(0–100점)입니다. 지표마다 0–10점을 매긴 뒤 가중 평균합니다.';
 
   @override
   String get hcsAHelpItemsTitle => '지표';
 
   @override
-  String get hcsAHelpItems => '안정시 심박수, 야간 산소포화도·HRV·호흡수, VO2 max, BMI, 손목 온도 변화를 사용합니다. 데이터가 없는 지표는 “데이터 없음”으로 표시하고 점수에서 제외합니다.';
+  String get hcsAHelpItems =>
+      '안정시 심박수, 야간 산소포화도·HRV·호흡수, VO2 max, BMI, 손목 온도 변화를 사용합니다. 데이터가 없는 지표는 “데이터 없음”으로 표시하고 점수에서 제외합니다.';
 
   @override
   String get hcsAHelpCoverageTitle => '계산에 쓰인 지표';
 
   @override
-  String get hcsAHelpCoverage => '일부 지표만 있을 때는 남은 지표의 가중치 합이 100%가 되도록 다시 맞춥니다. 지표가 하나만 있어도 점수를 계산합니다.';
+  String get hcsAHelpCoverage =>
+      '일부 지표만 있을 때는 남은 지표의 가중치 합이 100%가 되도록 다시 맞춥니다. 지표가 하나만 있어도 점수를 계산합니다.';
 
   @override
   String get hcsNotCalculated => '아직 계산되지 않았습니다.';
@@ -573,7 +588,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hcsANoProfile => 'HCS-A를 계산하려면 건강 앱에서 성별과 생년월일을 설정해 주세요.';
 
   @override
-  String get hcsANoProfileAndroid => 'HCS-A를 계산하려면 Samsung Health > 프로필에서 성별과 생년월일을 설정해 주세요.';
+  String get hcsANoProfileAndroid =>
+      'HCS-A를 계산하려면 Samsung Health > 프로필에서 성별과 생년월일을 설정해 주세요.';
 
   @override
   String hcsACoverage(int available, int total) {
@@ -592,10 +608,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hcsAHelpConditionsTitle => '측정 가이드';
 
   @override
-  String get hcsAHelpConditions => '아래를 해 두면 각 지표가 자동으로 기록됩니다.\n• 안정시 심박수: 낮 동안 워치를 착용해 주세요.\n• 야간 산소포화도: 워치 설정 > 혈중 산소에서 백그라운드 측정을 켜고, 워치를 찬 채 주무세요.\n• 야간 HRV·호흡수: 건강 앱 > 수면에서 수면 일정과 수면 추적을 켜고, 워치를 찬 채 3시간 이상 주무세요.\n• VO2 max: 워치 운동 앱으로 실외 걷기·달리기·하이킹을 기록해 주세요.\n• BMI: 건강 앱에 키와 체중을 입력해 주세요.\n• 손목 온도 변화: 수면 추적을 켜고 워치를 찬 채 주무세요. 이틀 이상 간격을 둔 밤 기록이 2일 이상 쌓이면 계산됩니다.\n최근 7일 기록이 없으면 가장 최근 하루의 기록으로 계산합니다.';
+  String get hcsAHelpConditions =>
+      '아래를 해 두면 각 지표가 자동으로 기록됩니다.\n• 안정시 심박수: 낮 동안 워치를 착용해 주세요.\n• 야간 산소포화도: 워치 설정 > 혈중 산소에서 백그라운드 측정을 켜고, 워치를 찬 채 주무세요.\n• 야간 HRV·호흡수: 건강 앱 > 수면에서 수면 일정과 수면 추적을 켜고, 워치를 찬 채 3시간 이상 주무세요.\n• VO2 max: 워치 운동 앱으로 실외 걷기·달리기·하이킹을 기록해 주세요.\n• BMI: 건강 앱에 키와 체중을 입력해 주세요.\n• 손목 온도 변화: 수면 추적을 켜고 워치를 찬 채 주무세요. 이틀 이상 간격을 둔 밤 기록이 2일 이상 쌓이면 계산됩니다.\n최근 7일 기록이 없으면 가장 최근 하루의 기록으로 계산합니다.';
 
   @override
-  String get hcsAHelpConditionsAndroid => '아래를 해 두면 각 지표가 자동으로 기록됩니다.\n• 심박수(안정시 대체): Samsung Health에서 심박수 측정을 \'항상 측정\'으로 두고, 워치를 찬 채 3시간 이상 주무세요. 수면 중 심박수로 계산합니다.\n• 야간 산소포화도: 워치 설정 > 혈중 산소에서 수면 중 측정을 켜고, 워치를 찬 채 주무세요.\n• VO2 max: 워치로 실외 달리기를 기록해 주세요.\n• BMI: Samsung Health에 키와 체중을 입력해 주세요.\n• 피부 온도 변화: 수면 중 피부 온도 측정을 지원하는 워치를 찬 채 주무세요. 이틀 이상 간격을 둔 밤 기록이 2일 이상 쌓이면 계산됩니다.\n• HRV·호흡수는 Samsung Health에서 제공하지 않아 계산에서 제외됩니다.\n최근 7일 기록이 없으면 가장 최근 하루의 기록으로 계산합니다.';
+  String get hcsAHelpConditionsAndroid =>
+      '아래를 해 두면 각 지표가 자동으로 기록됩니다.\n• 심박수(안정시 대체): Samsung Health에서 심박수 측정을 \'항상 측정\'으로 두고, 워치를 찬 채 3시간 이상 주무세요. 수면 중 심박수로 계산합니다.\n• 야간 산소포화도: 워치 설정 > 혈중 산소에서 수면 중 측정을 켜고, 워치를 찬 채 주무세요.\n• VO2 max: 워치로 실외 달리기를 기록해 주세요.\n• BMI: Samsung Health에 키와 체중을 입력해 주세요.\n• 피부 온도 변화: 수면 중 피부 온도 측정을 지원하는 워치를 찬 채 주무세요. 이틀 이상 간격을 둔 밤 기록이 2일 이상 쌓이면 계산됩니다.\n• HRV·호흡수는 Samsung Health에서 제공하지 않아 계산에서 제외됩니다.\n최근 7일 기록이 없으면 가장 최근 하루의 기록으로 계산합니다.';
 
   @override
   String get hcsBSubtitle => '어젯밤을 평소 상태와 비교';
@@ -621,34 +639,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hcsBNoLastNight => '어젯밤 데이터가 없습니다.';
 
   @override
-  String get hcsBHelpMeaning => '어젯밤 수면 중 바이탈(HRV, 심박수, 호흡수, 산소포화도, 손목 온도)을 최근 본인의 기준값과 비교해 평소와 다른 변화를 찾습니다.';
+  String get hcsBHelpMeaning =>
+      '어젯밤 수면 중 바이탈(HRV, 심박수, 호흡수, 산소포화도, 손목 온도)을 최근 본인의 기준값과 비교해 평소와 다른 변화를 찾습니다.';
 
   @override
   String get hcsBHelpBaselineTitle => '기준값';
 
   @override
-  String get hcsBHelpBaseline => '최근 2일을 제외한 그 전 28일 밤의 데이터로 기준값을 만듭니다. 지표마다 유효한 밤이 1일 이상 있으면 계산하며, 기록이 쌓일수록 정확해집니다.';
+  String get hcsBHelpBaseline =>
+      '최근 2일을 제외한 그 전 28일 밤의 데이터로 기준값을 만듭니다. 지표마다 유효한 밤이 1일 이상 있으면 계산하며, 기록이 쌓일수록 정확해집니다.';
 
   @override
   String get hcsBHelpLevelsTitle => '단계';
 
   @override
-  String get hcsBHelpLevels => '어젯밤이 본인의 지난 밤들과 비교해 얼마나 달랐는지에 따라 정상, 주의, 경고로 나뉩니다. 경고는 2일 연속으로 크게 달랐을 때만 표시됩니다.';
+  String get hcsBHelpLevels =>
+      '어젯밤이 본인의 지난 밤들과 비교해 얼마나 달랐는지에 따라 정상, 주의, 경고로 나뉩니다. 경고는 2일 연속으로 크게 달랐을 때만 표시됩니다.';
 
   @override
   String get hcsBHelpIndexTitle => '편차 지수';
 
   @override
-  String get hcsBHelpIndex => '0–100점이며 높을수록 평소와 비슷합니다. 개인 기준이므로 다른 사람과 비교하는 용도가 아닙니다.';
+  String get hcsBHelpIndex =>
+      '0–100점이며 높을수록 평소와 비슷합니다. 개인 기준이므로 다른 사람과 비교하는 용도가 아닙니다.';
 
   @override
   String get hcsBHelpGuideTitle => '측정 가이드';
 
   @override
-  String get hcsBHelpGuide => 'HCS-B는 매일 밤 수면 중 기록을 평소와 비교합니다. 아래를 해 두면 자동으로 기록됩니다.\n• 건강 앱 > 수면에서 수면 일정과 수면 추적을 켜고, 워치를 찬 채 3시간 이상 주무세요. (야간 심박수·HRV·호흡수·손목 온도)\n• 워치 설정 > 혈중 산소에서 백그라운드 측정을 켜 주세요. (야간 산소포화도)\n• 어젯밤 기록과, 그보다 이틀 이상 앞선 밤의 기록이 있으면 계산됩니다. 매일 밤 착용할수록 결과가 정확해집니다.';
+  String get hcsBHelpGuide =>
+      'HCS-B는 매일 밤 수면 중 기록을 평소와 비교합니다. 아래를 해 두면 자동으로 기록됩니다.\n• 건강 앱 > 수면에서 수면 일정과 수면 추적을 켜고, 워치를 찬 채 3시간 이상 주무세요. (야간 심박수·HRV·호흡수·손목 온도)\n• 워치 설정 > 혈중 산소에서 백그라운드 측정을 켜 주세요. (야간 산소포화도)\n• 어젯밤 기록과, 그보다 이틀 이상 앞선 밤의 기록이 있으면 계산됩니다. 매일 밤 착용할수록 결과가 정확해집니다.';
 
   @override
-  String get hcsBHelpGuideAndroid => 'HCS-B는 매일 밤 수면 중 기록을 평소와 비교합니다. 아래를 해 두면 자동으로 기록됩니다.\n• 워치를 찬 채 3시간 이상 주무세요. (야간 심박수·피부 온도)\n• 워치 설정 > 혈중 산소에서 수면 중 측정을 켜 주세요. (야간 산소포화도)\n• HRV·호흡수는 Samsung Health에서 제공하지 않아 나머지 지표로 비교합니다.\n• 어젯밤 기록과, 그보다 이틀 이상 앞선 밤의 기록이 있으면 계산됩니다. 매일 밤 착용할수록 결과가 정확해집니다.';
+  String get hcsBHelpGuideAndroid =>
+      'HCS-B는 매일 밤 수면 중 기록을 평소와 비교합니다. 아래를 해 두면 자동으로 기록됩니다.\n• 워치를 찬 채 3시간 이상 주무세요. (야간 심박수·피부 온도)\n• 워치 설정 > 혈중 산소에서 수면 중 측정을 켜 주세요. (야간 산소포화도)\n• HRV·호흡수는 Samsung Health에서 제공하지 않아 나머지 지표로 비교합니다.\n• 어젯밤 기록과, 그보다 이틀 이상 앞선 밤의 기록이 있으면 계산됩니다. 매일 밤 착용할수록 결과가 정확해집니다.';
 
   @override
   String get hcsBIndexLabel => '편차 지수';
@@ -667,10 +691,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hcsDisclaimerNotMedical => 'HCS는 의료기기가 아니며 질병을 진단하지 않습니다.';
 
   @override
-  String get hcsDisclaimerHcsB => 'HCS-B 경고는 \"평소와 다르다\"는 의미이며, 원인은 수면 부족·음주·운동·스트레스 등 다양할 수 있습니다.';
+  String get hcsDisclaimerHcsB =>
+      'HCS-B 경고는 \"평소와 다르다\"는 의미이며, 원인은 수면 부족·음주·운동·스트레스 등 다양할 수 있습니다.';
 
   @override
-  String get hcsDisclaimerSymptoms => '가슴 통증, 호흡 곤란 등 증상이 있으면 점수와 관계없이 의료기관에 문의하세요.';
+  String get hcsDisclaimerSymptoms =>
+      '가슴 통증, 호흡 곤란 등 증상이 있으면 점수와 관계없이 의료기관에 문의하세요.';
 
   @override
   String get scoreHelpHcsA => '같은 성별·나이대 사람들과 비교한 심장 건강 점수입니다 (0–100점).';
@@ -707,13 +733,15 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get ecgHelpWhatIos => 'Apple Watch의 심전도 앱으로 측정한 뒤 “심전도 불러오기”를 누르면 건강 앱에서 기록을 가져옵니다. 심장의 전기 신호를 기록해 심방세동 같은 불규칙한 리듬을 선별합니다.';
+  String get ecgHelpWhatIos =>
+      'Apple Watch의 심전도 앱으로 측정한 뒤 “심전도 불러오기”를 누르면 건강 앱에서 기록을 가져옵니다. 심장의 전기 신호를 기록해 심방세동 같은 불규칙한 리듬을 선별합니다.';
 
   @override
   String get ecgHelpVitalsTitleIos => '건강 앱의 바이탈';
 
   @override
-  String get ecgHelpVitalsIos => '산소포화도, 심박수, 손목 온도는 심전도 기록과 별개로 건강 앱(Apple Watch)에서 가져옵니다.';
+  String get ecgHelpVitalsIos =>
+      '산소포화도, 심박수, 손목 온도는 심전도 기록과 별개로 건강 앱(Apple Watch)에서 가져옵니다.';
 
   @override
   String get ecgEmptyBodyIos => 'Apple Watch로 심전도를 측정하고 불러오면 상세 분석을 볼 수 있습니다';
@@ -725,7 +753,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hcsDemoData => 'Heart Centric Score 데모';
 
   @override
-  String get hcsDemoHint => '건강 앱 데이터 대신 생성한 예시 데이터로 Heart Centric Score 화면을 보여줍니다.';
+  String get hcsDemoHint =>
+      '건강 앱 데이터 대신 생성한 예시 데이터로 Heart Centric Score 화면을 보여줍니다.';
 
   @override
   String get hcsDemoOff => '끄기 (실제 데이터)';
